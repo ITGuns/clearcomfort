@@ -1,0 +1,430 @@
+import { useEffect, useRef, useState } from 'react'
+import { MessageCircle, Send, Sparkles, X } from 'lucide-react'
+import { BUSINESS, PRIMARY_AREAS } from '@/lib/constants'
+import { FAQS } from '@/lib/content/faqs'
+import { attachConversation, createLead, deliverLead, validateContact } from '@/lib/store/leads'
+import { track } from '@/lib/analytics'
+import type { ConversationMessage } from '@/lib/types'
+
+/**
+ * AI Home Comfort Assistant.
+ *
+ * Currently a transparent, rule-based guide grounded ONLY in the site's own
+ * content (services, FAQ, service areas). It never invents pricing, policies,
+ * availability, or diagnoses.
+ *
+ * INTEGRATION POINT: to upgrade to a real LLM assistant, route `answerFor()`
+ * through a server-side endpoint that calls your AI provider with the site
+ * knowledge base — keep the client contract (text in, reply + chips out).
+ */
+
+interface ChatMsg {
+  from: 'assistant' | 'customer'
+  text: string
+  chips?: string[]
+}
+
+type CaptureStep = null | 'name' | 'phone' | 'email' | 'time'
+
+const GREETING: ChatMsg = {
+  from: 'assistant',
+  text: 'Hi! I’m the Clear Comfort assistant. I can point you to the right service, answer common questions, or take a service request for the team. What’s going on at your place?',
+  chips: ['AC isn’t cooling', 'No heat', 'Plumbing leak', 'Water heater trouble', 'Something else'],
+}
+
+interface Rule {
+  test: RegExp
+  reply: string
+  chips?: string[]
+  service?: string
+}
+
+const RULES: Rule[] = [
+  {
+    test: /\b(ac|a\/c|air.?condition|cool|cold air|blowing warm|freon|refrigerant)\b/i,
+    service: 'HVAC Repair',
+    reply:
+      'That sounds like a job for our HVAC repair team. Common signs like warm air, weak airflow, or unusual noises usually mean the system needs a professional look — I can’t diagnose it from here, but the team can. Want me to take a service request, or you can call/text (919) 616-4625.',
+    chips: ['Request HVAC repair', 'HVAC tips first'],
+  },
+  {
+    /* Must run before the heating rule so "water heater …" never routes to HVAC. */
+    test: /\b(water heater|hot water|no hot|lukewarm)\b/i,
+    service: 'Water Heater Repair',
+    reply:
+      'Water heater trouble — inconsistent temperature, rumbling or popping noises, discolored water, or pooling around the base — is worth prompt attention before it becomes water damage. Our team repairs heating elements, pilot lights, valves, anode rods and more. Shall I take a request?',
+    chips: ['Request water heater repair', 'Repair vs replace?'],
+  },
+  {
+    test: /\b(heat|heating|heater|furnace|no heat|warm(?!.*water))\b/i,
+    service: 'HVAC Repair',
+    reply:
+      'No heat is no fun. Quick things worth checking: thermostat settings, the circuit breaker, and the air filter — a clogged filter can shut a system down. If that doesn’t fix it, our team can diagnose and repair it. Want me to set up a request?',
+    chips: ['Request heating repair', 'Talk to a human'],
+  },
+  {
+    test: /\b(repair vs replace|replace my water heater|how old)\b/i,
+    reply:
+      'Rule of thumb from our FAQ: if the water heater is only a couple of years old with small issues, a repair is probably best. Around 10–15 years old with frequent problems, it’s likely time to consider replacement. A technician can confirm which makes sense for your unit.',
+    chips: ['Request water heater repair'],
+  },
+  {
+    test: /\b(leak|drip|burst|flood)\b/i,
+    service: 'Plumbing Repair',
+    reply:
+      'Even small leaks are worth addressing quickly before they turn into larger problems. Our plumbing repair team handles leaks, pipe issues, fixtures and more. Want me to take a request? If water is actively flooding, shut off the supply valve and call (919) 616-4625 right away.',
+    chips: ['Request plumbing repair'],
+  },
+  {
+    test: /\b(clog|drain|toilet|sink|garbage disposal|disposal|backed? up)\b/i,
+    service: 'Plumbing Repair',
+    reply:
+      'Frequent clogs are often buildup from grease, soap scum or hair — sometimes tree roots or older pipes. Our plumbers can find the real cause and fix it for good. Want me to set up a plumbing repair request?',
+    chips: ['Request plumbing repair'],
+  },
+  {
+    test: /\b(filter|filtration|drinking water|water quality|well water|reverse osmosis|purif)\b/i,
+    service: 'Water Filtration',
+    reply:
+      'We offer whole-house filtration, under-sink filters, reverse osmosis systems, and UV purifiers (a must for well water). The team assesses your water and recommends the right fit — no upsells. Want to request an assessment?',
+    chips: ['Request water assessment'],
+  },
+  {
+    test: /\b(crawl ?space|encapsulat|vapor barrier|dehumidif|duct)\b/i,
+    service: 'Crawl Space Services',
+    reply:
+      'Our crawl space services cover encapsulation, moisture barriers, dehumidifier installation, and ductwork replacement — good for preventing mold, cutting energy costs, and improving indoor air quality. Shall I request an assessment for you?',
+    chips: ['Request crawl space assessment'],
+  },
+  {
+    test: /\b(backflow)\b/i,
+    service: 'Backflow Services',
+    reply:
+      'Backflow testing checks that the connection between drinking water and non-potable water is keeping them separated — recommended at least once a year. We offer it through our sister company, Cary Backflow. Want me to set up a request?',
+    chips: ['Request backflow testing'],
+  },
+  {
+    test: /\b(maintenance|tune.?up|6-?c|check.?up)\b/i,
+    service: 'HVAC Maintenance',
+    reply:
+      'Smart move — annual maintenance keeps systems efficient. Our “6-C” plan covers: clean coils, check refrigerant charge, check electrical connections, clean blower wheel, clean burner, and condensate lines vacuumed. Want me to request it for you?',
+    chips: ['Request maintenance'],
+  },
+  {
+    test: /\b(price|cost|how much|estimate|quote|fee)\b/i,
+    reply:
+      'I don’t have pricing to share — costs genuinely depend on the specific job. The team provides cost estimates before work begins, so you’ll know what to expect. Want me to set up a request so they can give you a real number?',
+    chips: ['Request an estimate', 'Talk to a human'],
+  },
+  {
+    test: /\b(area|serve|location|where|city|cities)\b/i,
+    reply: `We serve ${PRIMARY_AREAS.join(', ')} and the surrounding Triangle-area communities, including Cary, Morrisville, Raleigh and Durham.`,
+    chips: ['Request service'],
+  },
+  {
+    test: /\b(hour|open|emergency|weekend|tonight|right now|urgent)\b/i,
+    reply:
+      'For anything urgent, the fastest way to reach the team is calling or texting (919) 616-4625 — I can’t check real-time availability from here. I can also log a request so they follow up as soon as possible.',
+    chips: ['Request service', 'Call (919) 616-4625'],
+  },
+  {
+    test: /\b(review|google|feedback)\b/i,
+    reply: 'We’d love that! You can leave a review from the “Review Us on Google” link at the top of the page. Thank you!',
+  },
+  {
+    test: /\b(human|person|call me|talk|phone)\b/i,
+    reply: `Absolutely — call or text the team directly at ${BUSINESS.phone}, or email ${BUSINESS.email}. Or I can take your info and have them reach out.`,
+    chips: ['Request a callback'],
+  },
+]
+
+function answerFor(input: string): { msg: ChatMsg; service?: string } {
+  for (const rule of RULES) {
+    if (rule.test.test(input)) {
+      return { msg: { from: 'assistant', text: rule.reply, chips: rule.chips }, service: rule.service }
+    }
+  }
+  const faq = FAQS.find((f) =>
+    f.question
+      .toLowerCase()
+      .split(/\W+/)
+      .filter((w) => w.length > 4)
+      .some((w) => input.toLowerCase().includes(w)),
+  )
+  if (faq) {
+    return { msg: { from: 'assistant', text: faq.answer, chips: ['Request service', 'Something else'] } }
+  }
+  return {
+    msg: {
+      from: 'assistant',
+      text: 'I want to make sure you get the right help — I’m a simple guide, so I may have missed that. I can connect you with the team, or try one of these:',
+      chips: ['AC isn’t cooling', 'Plumbing leak', 'Water heater trouble', 'Request a callback'],
+    },
+  }
+}
+
+export function AssistantWidget() {
+  const [open, setOpen] = useState(false)
+  const [messages, setMessages] = useState<ChatMsg[]>([GREETING])
+  const [input, setInput] = useState('')
+  const [capture, setCapture] = useState<CaptureStep>(null)
+  const [leadDraft, setLeadDraft] = useState({ service: 'General Inquiry', name: '', phone: '', email: '', time: '' })
+  const logRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const launcherRef = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+
+  const close = () => {
+    restoreFocus.current = true
+    setOpen(false)
+  }
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener('cc:open-assistant', onOpen)
+    return () => window.removeEventListener('cc:open-assistant', onOpen)
+  }, [])
+
+  useEffect(() => {
+    if (open) {
+      inputRef.current?.focus()
+      track('chat_opened', { where: 'widget' })
+    } else if (restoreFocus.current) {
+      restoreFocus.current = false
+      launcherRef.current?.focus()
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        restoreFocus.current = true
+        setOpen(false)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' })
+  }, [messages])
+
+  const say = (msg: ChatMsg) => setMessages((m) => [...m, msg])
+
+  const startCapture = (service: string) => {
+    setLeadDraft((d) => ({ ...d, service }))
+    setCapture('name')
+    say({ from: 'assistant', text: `Great — I’ll take a ${service} request. What’s your name?` })
+  }
+
+  const finishCapture = async (draft: typeof leadDraft, finalCustomerText: string) => {
+    const lead = createLead({
+      name: draft.name,
+      email: draft.email,
+      phone: draft.phone,
+      service: draft.service,
+      preferredTime: draft.time,
+      description: 'Captured by the website comfort assistant.',
+      source: 'chat_assistant',
+    })
+    // `messages` from this render doesn't yet include the just-typed final
+    // answer, so append it explicitly before saving the transcript.
+    const transcript: ConversationMessage[] = [
+      ...messages,
+      { from: 'customer', text: finalCustomerText } as ChatMsg,
+      { from: 'assistant', text: 'Request submitted.' } as ChatMsg,
+    ].map((m) => ({
+      at: new Date().toISOString(),
+      from: m.from === 'customer' ? 'customer' : 'assistant',
+      text: m.text,
+    }))
+    attachConversation(lead, `Comfort assistant — ${draft.service}`, transcript)
+    setCapture(null)
+
+    const result = await deliverLead(lead)
+    track('chat_lead_created', { service: draft.service, delivery: result.status })
+    const firstName = draft.name.split(' ')[0]
+    say({
+      from: 'assistant',
+      text:
+        result.status === 'delivered'
+          ? `All set, ${firstName}! Your ${draft.service} request is with the team and they’ll reach out to confirm. Anything else I can help with?`
+          : `Thanks, ${firstName} — I couldn’t submit your ${draft.service} request just now, so it hasn’t reached the team. The fastest way to reach us is to call or text ${BUSINESS.phone}, or email ${BUSINESS.email}.`,
+      chips: ['Ask another question'],
+    })
+  }
+
+  const handleCapture = (text: string) => {
+    const draft = { ...leadDraft }
+    if (capture === 'name') {
+      draft.name = text
+      setLeadDraft(draft)
+      setCapture('phone')
+      say({ from: 'assistant', text: `Thanks, ${text.split(' ')[0]}. Best phone number to reach you?` })
+    } else if (capture === 'phone') {
+      if (!/^[\d\s()+.-]{7,}$/.test(text)) {
+        say({ from: 'assistant', text: 'That doesn’t look like a phone number — mind trying again? (e.g. (919) 555-0123)' })
+        return
+      }
+      draft.phone = text
+      setLeadDraft(draft)
+      setCapture('email')
+      say({ from: 'assistant', text: 'Got it. And your email address?' })
+    } else if (capture === 'email') {
+      const errs = validateContact({ name: draft.name, phone: draft.phone, email: text })
+      if (errs.email) {
+        say({ from: 'assistant', text: 'Hmm, that email doesn’t look right — could you re-type it?' })
+        return
+      }
+      draft.email = text
+      setLeadDraft(draft)
+      setCapture('time')
+      say({ from: 'assistant', text: 'Last one: when’s generally best for a visit or call? (e.g. “weekday mornings”, “Saturday”, “ASAP”)' })
+    } else if (capture === 'time') {
+      draft.time = text
+      setLeadDraft(draft)
+      finishCapture(draft, text)
+    }
+  }
+
+  const send = (raw?: string) => {
+    const text = (raw ?? input).trim()
+    if (!text) return
+    setInput('')
+    say({ from: 'customer', text })
+
+    if (capture) {
+      handleCapture(text)
+      return
+    }
+    if (/^request\b/i.test(text)) {
+      const serviceGuess = /hvac|heating/i.test(text)
+        ? 'HVAC Repair'
+        : /plumbing/i.test(text)
+          ? 'Plumbing Repair'
+          : /water heater/i.test(text)
+            ? 'Water Heater Repair'
+            : /water assessment|filtration/i.test(text)
+              ? 'Water Filtration'
+              : /crawl/i.test(text)
+                ? 'Crawl Space Services'
+                : /backflow/i.test(text)
+                  ? 'Backflow Services'
+                  : /maintenance/i.test(text)
+                    ? 'HVAC Maintenance'
+                    : leadDraft.service
+      startCapture(serviceGuess)
+      return
+    }
+    if (/^call \(919\)/i.test(text)) {
+      window.location.href = BUSINESS.phoneHref
+      return
+    }
+    const { msg, service } = answerFor(text)
+    if (service) setLeadDraft((d) => ({ ...d, service }))
+    setTimeout(() => say(msg), 350)
+  }
+
+  return (
+    <>
+      {/* Launcher (desktop; the mobile CTA bar's Chat button opens the panel on small screens) */}
+      {!open && (
+        <button
+          ref={launcherRef}
+          type="button"
+          onClick={() => setOpen(true)}
+          className="fixed right-4 bottom-20 z-40 hidden items-center gap-2.5 rounded-full bg-brand-700 py-3 pr-5 pl-4 font-display text-sm font-bold text-white shadow-lift transition-all hover:-translate-y-0.5 hover:bg-brand-800 sm:right-6 lg:bottom-6 lg:flex"
+          aria-label="Open the Comfort Assistant chat"
+        >
+          <Sparkles className="size-4.5 text-sky-300" aria-hidden="true" />
+          Comfort Assistant
+        </button>
+      )}
+
+      {/* Panel */}
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Comfort Assistant chat"
+          className="fixed inset-x-3 bottom-20 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lift animate-fade-up sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[24rem] lg:bottom-6"
+        >
+          <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-brand-700 to-brand-900 px-4 py-3.5 text-white">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-9 items-center justify-center rounded-full bg-white/10">
+                <MessageCircle className="size-4.5 text-sky-300" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-display text-sm font-bold">Home Comfort Assistant</p>
+                <p className="text-[11px] text-brand-100/80">Automated guide — not a professional inspection</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close chat"
+              className="rounded-full p-1.5 transition-colors hover:bg-white/10"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4" role="log" aria-live="polite">
+            {messages.map((m, i) => (
+              <div key={i} className={m.from === 'customer' ? 'flex justify-end' : 'flex justify-start'}>
+                <div
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
+                    m.from === 'customer' ? 'rounded-br-md bg-brand-600 text-white' : 'rounded-bl-md bg-white text-slate-700'
+                  }`}
+                >
+                  {m.text}
+                  {m.chips && (
+                    <span className="mt-2.5 flex flex-wrap gap-1.5">
+                      {m.chips.map((chip) => (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => send(chip)}
+                          className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-100"
+                        >
+                          {chip}
+                        </button>
+                      ))}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <form
+            className="flex items-center gap-2 border-t border-slate-200 bg-white px-3 py-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              send()
+            }}
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={capture ? 'Type your answer…' : 'Type a question…'}
+              aria-label="Message the assistant"
+              className="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Send message"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-flame-500 text-white transition-colors hover:bg-flame-600 disabled:opacity-40"
+              disabled={!input.trim()}
+            >
+              <Send className="size-4.5" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  )
+}

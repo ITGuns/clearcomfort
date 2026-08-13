@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# Local environment config — never commit real endpoints or keys.
+.env
+.env.*
+!.env.example

@@ -1,0 +1,246 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import 'tailwindcss';
+
+/*
+  Clear Comfort design tokens.
+  Every hue below is derived from the original logo (public/brand/logo.svg):
+    brand blue  #3058a0  ·  flame red #f03038  ·  sky blue #50a8d8
+    flame gold  #f8a830  ·  review-star gold #ba9b5c
+*/
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand blue — logo primary */
+  --color-brand-50: #f2f6fc;
+  --color-brand-100: #e2ebf8;
+  --color-brand-200: #c8d9f1;
+  --color-brand-300: #a3bfe6;
+  --color-brand-400: #6f9bd5;
+  --color-brand-500: #4c78bd;
+  --color-brand-600: #3058a0;
+  --color-brand-700: #274a88;
+  --color-brand-800: #223e6f;
+  --color-brand-900: #20365c;
+  --color-brand-950: #16233c;
+
+  /* Flame red — logo secondary */
+  --color-flame-50: #fef2f2;
+  --color-flame-100: #fde3e4;
+  --color-flame-200: #fbccce;
+  --color-flame-300: #f7a3a7;
+  --color-flame-400: #f26b71;
+  --color-flame-500: #f03038;
+  --color-flame-600: #d3242c;
+  --color-flame-700: #b11b22;
+  --color-flame-800: #92191f;
+  --color-flame-900: #791a1f;
+  --color-flame-950: #42080b;
+
+  /* Sky blue — logo snowflake */
+  --color-sky-50: #f2f9fd;
+  --color-sky-100: #e4f1fa;
+  --color-sky-200: #c3e2f4;
+  --color-sky-300: #8ecbe9;
+  --color-sky-400: #50a8d8;
+  --color-sky-500: #3b97cb;
+  --color-sky-600: #2e83b8;
+  --color-sky-700: #256b96;
+  --color-sky-800: #225a7d;
+  --color-sky-900: #214c68;
+  --color-sky-950: #163245;
+
+  /* Accents */
+  --color-gold: #f8a830;
+  --color-star: #ba9b5c;
+
+  /* Chart series — validated (CVD-safe, fixed order, never cycled) */
+  --color-chart-1: #3058a0;
+  --color-chart-2: #d3242c;
+  --color-chart-3: #2e83b8;
+  --color-chart-4: #a3701c;
+
+  --shadow-card: 0 1px 2px rgb(22 35 60 / 0.05), 0 4px 14px rgb(22 35 60 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(22 35 60 / 0.07), 0 14px 34px rgb(22 35 60 / 0.13);
+  --shadow-glow: 0 0 0 1px rgb(48 88 160 / 0.08), 0 8px 30px rgb(48 88 160 / 0.16);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.6s ease both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+  @keyframes drift {
+    from { transform: translate(-4%, -2%) scale(1); }
+    to { transform: translate(4%, 3%) scale(1.08); }
+  }
+  @keyframes loader-pop {
+    from { opacity: 0; transform: translateY(14px) scale(0.92); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes loader-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes sheen {
+    from { transform: translateX(-120%) skewX(-18deg); }
+    to { transform: translateX(320%) skewX(-18deg); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.85); opacity: 0.7; }
+    70% { transform: scale(1.6); opacity: 0; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white font-sans text-slate-700 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display text-brand-900;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+  ::selection {
+    background: var(--color-brand-100);
+    color: var(--color-brand-900);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-site {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+@utility text-eyebrow {
+  @apply font-display text-xs font-bold tracking-[0.18em] uppercase;
+}
+
+@layer components {
+  /* Animated underline for nav links — grows from the left on hover/focus. */
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    left: 0.875rem;
+    right: 0.875rem;
+    bottom: 0.35rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-flame-500);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after,
+  .link-underline[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  /* Light sweep across a button on hover. */
+  .btn-sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-sheen::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+  }
+  .btn-sheen:hover::before {
+    animation: sheen 750ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  /* Darker sheen on white buttons so the sweep is visible. */
+  .btn-sheen-dark::before {
+    background: linear-gradient(90deg, transparent, rgba(48, 88, 160, 0.16), transparent);
+  }
+
+  /* Photo frame: image zooms gently on card hover. */
+  .zoom-frame {
+    overflow: hidden;
+  }
+  .zoom-frame img {
+    transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .group:hover .zoom-frame img,
+  .zoom-frame:hover img {
+    transform: scale(1.06);
+  }
+
+  /* Edge-to-edge scrolling strip (duplicated content, translates -50%). */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 46s linear infinite;
+  }
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+    .btn-sheen:hover::before {
+      animation: none;
+    }
+  }
+}
+
+/* Scroll-reveal (driven by the <Reveal> component; no-ops under reduced motion) */
+@layer components {
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; }
+  }
+  @media print {
+    .reveal { opacity: 1; transform: none; }
+  }
+}
