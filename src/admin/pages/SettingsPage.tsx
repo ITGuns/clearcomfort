@@ -62,12 +62,20 @@ function AccountSettings() {
     setBusy('email')
     const { error } = await changeEmail(email, emailPassword)
     setBusy(null)
-    if (error) return setErrors({ email: error })
+    if (error) {
+      setErrors({ email: error })
+      return toast(error, 'warning')
+    }
     setErrors({})
     const sentTo = email.trim()
     setEmail('')
     setEmailPassword('')
-    toast(`Confirmation sent to ${sentTo}. Your sign-in email changes once you open that link.`, 'info')
+    // Deliberately plural and deliberately vague about the count: with secure
+    // email change on (Supabase's default) a link goes to the old address as
+    // well, and the change lands only after every one is opened. Saying "open
+    // that link" made a half-finished change look finished.
+    const alsoTo = profile ? ` and possibly to ${profile.email} too` : ''
+    toast(`Confirmation sent to ${sentTo}${alsoTo}. Your sign-in email changes only once every link is opened.`, 'info')
   }
 
   async function savePassword() {
