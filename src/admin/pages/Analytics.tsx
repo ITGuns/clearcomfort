@@ -72,9 +72,11 @@ function Funnel({
   toCount: number
   hint: string
 }) {
-  /* A rate needs a non-zero denominator. With no "from" events the conversion is unknown —
-     report it as "—" rather than printing a false 0% over a real "to" count. */
-  const pct = fromCount > 0 ? Math.round((toCount / fromCount) * 100) : null
+  /* A rate needs a non-zero denominator, AND a denominator that actually bounds
+     the numerator. Both failures print a lie: no "from" events would show a
+     false 0%, and more "to" than "from" would show something like 300% next to
+     bars the renderer clamps to equal width. Report "—" instead. */
+  const pct = fromCount > 0 && toCount <= fromCount ? Math.round((toCount / fromCount) * 100) : null
   const noData = fromCount === 0 && toCount === 0
   return (
     <div>
@@ -152,11 +154,17 @@ export default function Analytics() {
   const phoneClicks = nameCounts.get('phone_click') ?? 0
   const formsStarted = nameCounts.get('form_started') ?? 0
   const formsCompleted = nameCounts.get('form_completed') ?? 0
-  /* form_started can legitimately be 0 next to a real completion (events were cleared, or the
-     completion was recorded before the tracker saw the start) — never print a false 0%. */
-  const formCompletion = formsStarted > 0 ? Math.round((formsCompleted / formsStarted) * 100) : null
+  /* Starts can legitimately trail completions — events were cleared mid-funnel, or a completion
+     was recorded by a build that counted starts differently. Either way the ratio is not a real
+     rate, so say so rather than printing an impossible one. */
+  const formCompletion =
+    formsStarted > 0 && formsCompleted <= formsStarted ? Math.round((formsCompleted / formsStarted) * 100) : null
   const formCompletionHint =
-    formCompletion !== null ? `${formCompletion}% completion` : formsCompleted > 0 ? 'No form starts recorded to compare' : undefined
+    formCompletion !== null
+      ? `${formCompletion}% completion`
+      : formsCompleted > 0
+        ? 'Completion rate unavailable — more completions than starts recorded'
+        : undefined
   const chatOpens = nameCounts.get('chat_opened') ?? 0
   const chatLeads = nameCounts.get('chat_lead_created') ?? 0
   const leadsCreated = nameCounts.get('lead_created') ?? 0

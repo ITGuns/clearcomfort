@@ -317,7 +317,9 @@ export default function Conversations() {
                   hint={
                     selected.status === 'closed'
                       ? 'This conversation is closed — reopen it to reply.'
-                      : 'Replies are saved locally only. Connect an SMS/email provider in Settings to actually send.'
+                      : selected.channel === 'chat'
+                        ? 'Appears in their chat window within a few seconds, while they have the site open.'
+                        : `Saved to the thread only — ${selected.channel} has no provider connected, so nothing is sent.`
                   }
                 />
                 <div className="mt-3 flex justify-end">

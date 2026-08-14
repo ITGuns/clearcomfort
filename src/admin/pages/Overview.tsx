@@ -162,7 +162,24 @@ export default function Overview() {
           icon={Target}
           tone="brand"
         />
-        <KpiCard label="Won" value={won} hint={`$${wonValue.toLocaleString('en-US')} in won work`} icon={Trophy} tone="green" />
+        {/* The count is won LEADS; the money is won OPPORTUNITIES, and nothing
+            keeps the two in step — marking a lead won never opens an
+            opportunity. Reading "Won 5 — $0 in won work" as five worthless jobs
+            would be wrong, so the hint names where its figure comes from and
+            stays silent when there is nothing to report. */}
+        <KpiCard
+          label="Won leads"
+          value={won}
+          hint={
+            wonValue > 0
+              ? `$${wonValue.toLocaleString('en-US')} across won opportunities`
+              : won > 0
+                ? 'No won opportunities recorded'
+                : undefined
+          }
+          icon={Trophy}
+          tone="green"
+        />
         <KpiCard label="Lost" value={lost} hint="Keep for re-engagement" icon={XCircle} tone="flame" />
         <KpiCard label="Conversion rate" value={conversion} hint={decided === 0 ? 'No decided leads yet' : `${won} won / ${lost} lost`} icon={Percent} tone="green" />
       </div>

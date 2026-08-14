@@ -66,6 +66,13 @@ export function LeadForm({ initialService = '', source = 'website_form', compact
   }
 
   const next = () => {
+    // Counting a start only when the service radio is touched undercounted
+    // badly: service pages and the homepage triage pre-select it, so those
+    // visitors reached the end without ever "starting". Completions could then
+    // outnumber starts and Analytics printed rates above 100%. Advancing a step
+    // is the honest signal, and it guarantees started >= completed, since
+    // submitting is only reachable through here.
+    markStarted()
     if (step === 0) {
       if (!service) return setErrors({ service: 'Please choose a service so we can route your request.' })
     }

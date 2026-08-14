@@ -4,6 +4,7 @@ import { BUSINESS, PRIMARY_AREAS } from '@/lib/constants'
 import { FAQS } from '@/lib/content/faqs'
 import { attachConversation, createLead, deliverLead, validateContact } from '@/lib/store/leads'
 import { currentToken, ensureThread, fetchMessages, linkToLead, sendMessage } from '@/lib/store/visitorChat'
+import type { VisitorMessage } from '@/lib/store/visitorChat'
 import { track } from '@/lib/analytics'
 import type { ConversationMessage } from '@/lib/types'
 
@@ -27,6 +28,13 @@ interface ChatMsg {
 }
 
 type CaptureStep = null | 'name' | 'phone' | 'email' | 'time'
+
+/**
+ * The stored thread also carries 'system' notes, which have no bubble style of
+ * their own and read as the assistant speaking. Everything else maps directly.
+ */
+const uiSender = (from: VisitorMessage['from']): ChatMsg['from'] =>
+  from === 'customer' ? 'customer' : from === 'business' ? 'business' : 'assistant'
 
 const GREETING: ChatMsg = {
   from: 'assistant',
@@ -171,6 +179,15 @@ export function AssistantWidget() {
   const [input, setInput] = useState('')
   const [capture, setCapture] = useState<CaptureStep>(null)
   const [leadDraft, setLeadDraft] = useState({ service: 'General Inquiry', name: '', phone: '', email: '', time: '' })
+  /**
+   * Held in state, not read from storage on the fly: the thread is created on
+   * the visitor's FIRST message, so a component that only checked at open time
+   * would find nothing and never start polling for the rest of the session.
+   * Setting it here re-runs the sync effect the moment a thread exists.
+   */
+  const [token, setToken] = useState<string | null>(() => currentToken())
+  const hydrated = useRef(false)
+  const serverSeen = useRef(0)
   const logRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const launcherRef = useRef<HTMLButtonElement>(null)
@@ -214,39 +231,51 @@ export function AssistantWidget() {
   }, [messages])
 
   /**
-   * Pull in replies typed by staff on the dashboard.
+   * Keep the panel in step with the thread on the server.
    *
-   * Polling rather than realtime: a live subscription would need `anon` to hold
-   * SELECT on conversations, and the whole access model here is that the thread
-   * token — which a websocket cannot carry to a row policy — is the only key.
-   * Four seconds is well inside the rhythm of a typed conversation, and this
-   * only runs while the panel is actually open.
+   * Two jobs. On opening with an existing thread it REPLAYS the history, so a
+   * visitor who reloads the page still sees what was already said instead of an
+   * empty panel. After that it polls for replies typed by staff.
+   *
+   * `serverSeen` counts how much of the thread has been accounted for. Only
+   * messages beyond that mark are new, and of those only `business` ones need
+   * adding — the visitor's own lines and the assistant's are already on screen,
+   * having been rendered optimistically before being mirrored.
+   *
+   * Polling rather than realtime: a subscription would need `anon` to hold
+   * SELECT on conversations, and the entire access model here is that the
+   * thread token is the only key — which a websocket cannot carry to a row
+   * policy. This runs only while the panel is open.
    */
   useEffect(() => {
-    if (!open || !currentToken()) return
+    if (!open || !token) return
     let active = true
 
-    const pull = async () => {
+    const sync = async () => {
       const remote = await fetchMessages()
-      if (!active) return
-      const replies = remote.filter((m) => m.from === 'business')
-      if (!replies.length) return
+      if (!active || !remote.length) return
+
       setMessages((local) => {
-        // Match on text: the visitor's own messages round-trip through the
-        // server too, so appending blindly would duplicate the whole thread.
-        const seen = new Set(local.filter((m) => m.from === 'business').map((m) => m.text))
-        const fresh = replies.filter((r) => !seen.has(r.text))
-        return fresh.length ? [...local, ...fresh.map((r) => ({ from: 'business' as const, text: r.text }))] : local
+        // First look at a thread this session: replay it in full.
+        if (!hydrated.current) {
+          hydrated.current = true
+          serverSeen.current = remote.length
+          return [GREETING, ...remote.map((m) => ({ from: uiSender(m.from), text: m.text }))]
+        }
+        const fresh = remote.slice(serverSeen.current)
+        serverSeen.current = remote.length
+        const replies = fresh.filter((m) => m.from === 'business')
+        return replies.length ? [...local, ...replies.map((m) => ({ from: 'business' as const, text: m.text }))] : local
       })
     }
 
-    void pull()
-    const id = setInterval(pull, 4000)
+    void sync()
+    const id = setInterval(sync, 3000)
     return () => {
       active = false
       clearInterval(id)
     }
-  }, [open])
+  }, [open, token])
 
   const say = (msg: ChatMsg) => {
     setMessages((m) => [...m, msg])
@@ -355,10 +384,19 @@ export function AssistantWidget() {
     // the assistant must answer instantly whether or not the network agrees,
     // and every call in visitorChat swallows its own failures.
     void (async () => {
-      const { token, created } = await ensureThread(text)
-      // Starting a thread already records the opening message; appending it
-      // again would show the visitor's first line twice.
-      if (token && !created) await sendMessage(text, 'customer')
+      const { token: t, created } = await ensureThread(text)
+      if (!t) return
+      if (created) {
+        // Everything on screen so far is already accounted for: the greeting is
+        // local-only and the opening message was stored by start_visitor_chat.
+        hydrated.current = true
+        serverSeen.current = 1
+        setToken(t) // starts the sync loop
+      } else {
+        // Starting a thread already records the opening message; appending it
+        // again would show the visitor's first line twice.
+        await sendMessage(text, 'customer')
+      }
     })()
 
     if (capture) {
