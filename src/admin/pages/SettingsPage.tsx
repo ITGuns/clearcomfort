@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AtSign, Building2, KeyRound, ShieldAlert, Star, TriangleAlert, UserRound } from 'lucide-react'
+import { AtSign, Building2, KeyRound, Star, TriangleAlert, UserRound } from 'lucide-react'
 import { BUSINESS } from '@/lib/constants'
 import { db, useConfig } from '@/lib/store/db'
 import { Button } from '@/components/ui/Button'
@@ -434,39 +434,6 @@ export default function SettingsPage() {
           </Card>
         </section>
 
-        {/* 5 — Security notes */}
-        <section>
-          <SectionTitle>Security notes</SectionTitle>
-          <Card>
-            <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                <ShieldAlert className="size-5" aria-hidden="true" />
-              </span>
-              {/* These notes described the pre-Supabase prototype and were left
-                  claiming the login was a bypassable demo gate long after real
-                  auth landed — which would push an owner into "fixing" security
-                  that already exists, or distrusting a dashboard that is sound. */}
-              <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-600">
-                <li>
-                  Sign-in is real: Supabase Auth, plus a check that your account is on the staff roster. Creating an
-                  account is not enough to see anything.
-                </li>
-                <li>
-                  Every table enforces that check in the database itself, so records cannot be read or written by
-                  anyone who is not staff — not by editing the page, and not by calling the API directly.
-                </li>
-                <li>
-                  The key shipped in this site is the public one and is safe to expose; it grants nothing on its own.
-                  Secret keys belong only in server-side environment variables, never in the browser.
-                </li>
-                <li>
-                  Password reset by email is not available — no mail service is connected. Reset a password from the
-                  Supabase dashboard under Authentication → Users.
-                </li>
-              </ul>
-            </div>
-          </Card>
-        </section>
       </div>
     </>
   )
