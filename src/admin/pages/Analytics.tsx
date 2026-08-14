@@ -75,7 +75,7 @@ function Funnel({
   /* A rate needs a non-zero denominator, AND a denominator that actually bounds
      the numerator. Both failures print a lie: no "from" events would show a
      false 0%, and more "to" than "from" would show something like 300% next to
-     bars the renderer clamps to equal width. Report "—" instead. */
+ bars the renderer clamps to equal width. Report " " instead. */
   const pct = fromCount > 0 && toCount <= fromCount ? Math.round((toCount / fromCount) * 100) : null
   const noData = fromCount === 0 && toCount === 0
   return (
@@ -84,9 +84,9 @@ function Funnel({
         <p className="text-xs font-bold tracking-wide text-slate-400 uppercase">{title}</p>
         <p
           className={`text-xs font-bold ${pct === null ? 'text-slate-400' : 'text-brand-950'}`}
-          title={pct === null ? `No "${fromLabel}" events recorded — the conversion rate is unknown.` : undefined}
+ title={pct === null? `No "${fromLabel}" events recorded the conversion rate is unknown.`: undefined}
         >
-          {pct === null ? '—' : `${pct}%`}
+ {pct === null? ' ': `${pct}%`}
         </p>
       </div>
       {noData ? (
@@ -163,7 +163,7 @@ export default function Analytics() {
     formCompletion !== null
       ? `${formCompletion}% completion`
       : formsCompleted > 0
-        ? 'Completion rate unavailable — more completions than starts recorded'
+? 'Completion rate unavailable more completions than starts recorded'
         : undefined
   const chatOpens = nameCounts.get('chat_opened') ?? 0
   const chatLeads = nameCounts.get('chat_lead_created') ?? 0
@@ -181,7 +181,7 @@ export default function Analytics() {
     <>
       <PageHeader
         title="Analytics"
-        description="Real interactions recorded by the first-party tracker on this device — nothing here is simulated."
+ description="Real interactions recorded by the first-party tracker on this device nothing here is simulated."
         actions={
           total > 0 ? (
             <Button variant="outline" size="sm" onClick={handleClear}>
@@ -197,7 +197,7 @@ export default function Analytics() {
           <Info className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden="true" />
           <p className="text-sm leading-relaxed text-slate-600">
             {/* Unlike leads and conversations, analytics events genuinely are
-                per-browser — so this claim stays. What was untrue was pointing
+ per-browser so this claim stays. What was untrue was pointing
                 at a Settings control for GA4/Plausible that does not exist. */}
             <span className="font-bold text-brand-950">Events are recorded in this browser only</span> by a small
             first-party tracker, so these figures cover this device and are cleared with its storage. They are not
@@ -209,7 +209,7 @@ export default function Analytics() {
           <>
             <EmptyState
               title="No events recorded yet"
-              hint="Nothing has been tracked in this browser yet. Browse the public site to generate real events — click the phone number, start the quote form, or open the Comfort Assistant chat widget (bottom-right of any public page). Phone clicks, form steps, chat opens and new leads all appear here (updates from another tab arrive when that tab writes)."
+ hint="Nothing has been tracked in this browser yet. Browse the public site to generate real events click the phone number, start the quote form, or open the Comfort Assistant chat widget (bottom-right of any public page). Phone clicks, form steps, chat opens and new leads all appear here (updates from another tab arrive when that tab writes)."
             />
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <Link to="/" className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 transition-colors hover:text-brand-800">
@@ -238,7 +238,7 @@ export default function Analytics() {
 
             <div className="grid gap-6 lg:grid-cols-2">
               <Card>
-                <h2 className="font-display text-sm font-bold text-brand-950">Events — last 14 days</h2>
+ <h2 className="font-display text-sm font-bold text-brand-950">Events last 14 days</h2>
                 <p className="mt-0.5 text-xs text-slate-400">All tracked events, bucketed by day.</p>
                 <div className="mt-4">
                   <LineChart series={[{ name: 'All events', values: dayCounts }]} labels={labels} ariaLabel="Tracked events per day over the last 14 days" />
@@ -275,7 +275,7 @@ export default function Analytics() {
                       fromCount={formsStarted}
                       toLabel="Form completed"
                       toCount={formsCompleted}
-                      hint="No quote-form events yet — start the form on the public site to record this funnel."
+ hint="No quote-form events yet start the form on the public site to record this funnel."
                     />
                     <Funnel
                       title="Chat assistant"
@@ -283,7 +283,7 @@ export default function Analytics() {
                       fromCount={chatOpens}
                       toLabel="Chat lead created"
                       toCount={chatLeads}
-                      hint="No chat events yet — open the Comfort Assistant (bottom-right of any public page) to record this funnel."
+ hint="No chat events yet open the Comfort Assistant (bottom-right of any public page) to record this funnel."
                     />
                   </div>
                 )}

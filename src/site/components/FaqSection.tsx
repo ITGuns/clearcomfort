@@ -54,7 +54,7 @@ export function FaqSection({ ids, searchable = false }: FaqSectionProps) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search questions — “water heater”, “clog”, “maintenance”…"
+ placeholder="Search questions “water heater”, “clog”, “maintenance”…"
               aria-label="Search frequently asked questions"
               className="w-full rounded-full border border-slate-300 bg-white py-3 pr-4 pl-11 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
             />

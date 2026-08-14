@@ -6,13 +6,13 @@ export const POSTS: BlogPost[] = [
     "slug": "heat-waves-in-nc-how-to-keep-your-home-cool",
     "title": "Heat Waves in NC: How to Keep Your Home Cool",
     "category": "Seasonal Advice",
-    "excerpt": "North Carolina summers bring intense heat, high humidity, and long stretches of uncomfortable temperatures. During a heat wave, keeping your home cool impacts your health, energy bills, and indoor air quality — and the right steps can keep your home cooler and more energy efficient.",
+ "excerpt": "North Carolina summers bring intense heat, high humidity, and long stretches of uncomfortable temperatures. During a heat wave, keeping your home cool impacts your health, energy bills, and indoor air quality and the right steps can keep your home cooler and more energy efficient.",
     "readingTime": 3,
     "metaDescription": "Beat NC heat waves with these home cooling tips from Clear Comfort Plumbing, Heating & Cooling, serving Fuquay-Varina, Holly Springs, and Apex, NC.",
     "sections": [
       {
         "paragraphs": [
-          "North Carolina summers are known for intense heat, high humidity, and long stretches of uncomfortable temperatures. During a heat wave, keeping your home cool becomes more than a matter of comfort — it can also impact your health, energy bills, and overall indoor air quality. Whether you're dealing with rising temperatures for a few days or throughout the summer season, taking the right steps can help your home stay cooler and more energy efficient.",
+ "North Carolina summers are known for intense heat, high humidity, and long stretches of uncomfortable temperatures. During a heat wave, keeping your home cool becomes more than a matter of comfort it can also impact your health, energy bills, and overall indoor air quality. Whether you're dealing with rising temperatures for a few days or throughout the summer season, taking the right steps can help your home stay cooler and more energy efficient.",
           "Here are some practical tips to help North Carolina homeowners beat the heat and maintain a comfortable indoor environment during extreme summer weather."
         ]
       },
@@ -128,7 +128,7 @@ export const POSTS: BlogPost[] = [
       {
         "paragraphs": [
           "Indoor air quality (IAQ) has a direct impact on your comfort, health, and even your HVAC system's performance. From allergens and pet dander to humidity and ventilation issues, the air inside your home can quietly affect everything from sleep quality to respiratory health.",
-          "If you've noticed more dust, lingering odors, or worsening allergies, your HVAC system may be part of the problem — and the solution."
+ "If you've noticed more dust, lingering odors, or worsening allergies, your HVAC system may be part of the problem and the solution."
         ]
       },
       {
@@ -156,7 +156,7 @@ export const POSTS: BlogPost[] = [
         "heading": "Why Indoor Air Quality Matters for Kids",
         "paragraphs": [
           "Children are especially sensitive to poor air quality because their respiratory systems are still developing. Exposure to airborne irritants can lead to discomfort, sleep disruption, or increased asthma symptoms.",
-          "Maintaining a clean and efficient HVAC system helps create a more stable, healthier environment — something that becomes even more important in households with young children or anyone with respiratory concerns."
+ "Maintaining a clean and efficient HVAC system helps create a more stable, healthier environment something that becomes even more important in households with young children or anyone with respiratory concerns."
         ]
       },
       {
@@ -201,7 +201,7 @@ export const POSTS: BlogPost[] = [
         "heading": "Replace or Clean Air Filters",
         "paragraphs": [
           "One of the easiest and most important maintenance tasks is replacing or cleaning your HVAC air filters. Over time, filters collect dust, pollen, pet dander, and other airborne particles. When filters become clogged, your HVAC system has to work harder to circulate air throughout your home.",
-          "During spring—when pollen levels in North Carolina are often high—it's especially important to check filters regularly. Replacing them every 1–3 months can help maintain healthy indoor air quality and improve system efficiency."
+ "During spring when pollen levels in North Carolina are often high it's especially important to check filters regularly. Replacing them every 1–3 months can help maintain healthy indoor air quality and improve system efficiency."
         ]
       },
       {
@@ -245,7 +245,7 @@ export const POSTS: BlogPost[] = [
     "slug": "common-plumbing-issues-households-experience-when-you-should-hire-a-plumber",
     "title": "Common Plumbing Issues Households Experience & When You Should Hire a Plumber",
     "category": "Plumbing Tips",
-    "excerpt": "Plumbing problems are a common part of homeownership — some minor issues can be handled quickly, while others require professional attention. Learn to identify common plumbing issues and know when it's time to call a licensed plumber.",
+ "excerpt": "Plumbing problems are a common part of homeownership some minor issues can be handled quickly, while others require professional attention. Learn to identify common plumbing issues and know when it's time to call a licensed plumber.",
     "readingTime": 3,
     "metaDescription": "Learn the most common household plumbing issues and when to hire a plumber. Clear Comfort Plumbing, Heating & Cooling serves Holly Springs, NC and beyond.",
     "sections": [
@@ -316,7 +316,7 @@ export const POSTS: BlogPost[] = [
       {
         "heading": "Avoid Costly HVAC Repairs with Seasonal Upkeep",
         "paragraphs": [
-          "Regular HVAC maintenance is essential for homeowners in Holly Springs, Apex, Fuquay-Varina, and the surrounding NC communities who want to keep their indoor environments comfortable and energy-efficient. Over time, heating and cooling systems accumulate dust, dirt, and debris that can restrict airflow and reduce overall performance. Routine inspections by a trusted local HVAC contractor like Clear Comfort Plumbing, Heating & Cooling will help ensure that every component—from filters to coils—is cleaned, calibrated, and functioning properly. This not only improves the system's efficiency, but also extends its lifespan, saving homeowners money in the long run.",
+ "Regular HVAC maintenance is essential for homeowners in Holly Springs, Apex, Fuquay-Varina, and the surrounding NC communities who want to keep their indoor environments comfortable and energy-efficient. Over time, heating and cooling systems accumulate dust, dirt, and debris that can restrict airflow and reduce overall performance. Routine inspections by a trusted local HVAC contractor like Clear Comfort Plumbing, Heating & Cooling will help ensure that every component from filters to coils is cleaned, calibrated, and functioning properly. This not only improves the system's efficiency, but also extends its lifespan, saving homeowners money in the long run.",
           "Preventive HVAC maintenance also plays a crucial role in maintaining good indoor air quality and consistent comfort. When systems are neglected, pollutants can build up and circulate throughout the home, potentially triggering allergies or respiratory issues. Regular tune-ups help prevent these problems while also promoting clean airflow and balanced temperature control.",
           "Finally, scheduling regular HVAC maintenance can significantly reduce energy bills and unexpected repair costs. A well-maintained system operates more efficiently, consuming less energy to achieve the desired temperature. Enjoy peace of mind knowing your home remains healthy, comfortable, and economical year-round."
         ]
@@ -376,27 +376,27 @@ export const POSTS: BlogPost[] = [
     "slug": "signs-you-need-your-plumbing-repaired",
     "title": "Signs You Need Your Plumbing Repaired",
     "category": "Plumbing Tips",
-    "excerpt": "Your plumbing system is often taken for granted—until it disrupts your daily routine. From leaking faucets to clogged drains, addressing plumbing issues right away helps you avoid further damage and costly repairs.",
+ "excerpt": "Your plumbing system is often taken for granted until it disrupts your daily routine. From leaking faucets to clogged drains, addressing plumbing issues right away helps you avoid further damage and costly repairs.",
     "readingTime": 2,
     "metaDescription": "Learn the signs you need plumbing repair, from low water pressure to leaks. Clear Comfort serves Holly Springs, Apex & Fuquay-Varina, NC.",
     "sections": [
       {
         "paragraphs": [
-          "Your plumbing system is an important part of your home that is often taken for granted. That is, until it becomes a disruption to your daily routine—then it can be a major inconvenience. From leaking faucets to clogged drains, it is important to address any plumbing issues you are having right away to help avoid further damage as well as costly repairs.",
+ "Your plumbing system is an important part of your home that is often taken for granted. That is, until it becomes a disruption to your daily routine then it can be a major inconvenience. From leaking faucets to clogged drains, it is important to address any plumbing issues you are having right away to help avoid further damage as well as costly repairs.",
           "At Clear Comfort Plumbing, Heating & Cooling, we understand the importance of a properly functioning plumbing system. Some of the signs that indicate you need your plumbing repaired include:"
         ],
         "bullets": [
-          "Low water pressure — If your water pressure suddenly decreases, it could be due to a variety of issues, such as a leak, clog, or pipe corrosion. It's important to have a professional plumber assess the situation to identify and resolve the underlying problem.",
-          "Dripping faucets — A dripping faucet not only wastes water but can also indicate a faulty valve or worn-out washer. Ignoring this issue can lead to higher water bills and potential damage to your fixtures.",
-          "Clogged drains — If you notice water in your sinks or tubs is going down slower than usual, this may indicate a clog somewhere in the pipes. It is important to get a professional to help clear these clogs before they cause a complete blockage and lead to water damage.",
-          "Leaks — Water leaks can cause a lot of damage to your property if they are left unaddressed. This can lead to mold growth, which can cause health issues. Not only that, but it will drive up your water bill. Contact a reliable plumber to get your issues inspected and repaired."
+ "Low water pressure If your water pressure suddenly decreases, it could be due to a variety of issues, such as a leak, clog, or pipe corrosion. It's important to have a professional plumber assess the situation to identify and resolve the underlying problem.",
+ "Dripping faucets A dripping faucet not only wastes water but can also indicate a faulty valve or worn-out washer. Ignoring this issue can lead to higher water bills and potential damage to your fixtures.",
+ "Clogged drains If you notice water in your sinks or tubs is going down slower than usual, this may indicate a clog somewhere in the pipes. It is important to get a professional to help clear these clogs before they cause a complete blockage and lead to water damage.",
+ "Leaks Water leaks can cause a lot of damage to your property if they are left unaddressed. This can lead to mold growth, which can cause health issues. Not only that, but it will drive up your water bill. Contact a reliable plumber to get your issues inspected and repaired."
         ]
       },
       {
         "heading": "Contact Our Plumbing Repair Team!",
         "paragraphs": [
           "If you are experiencing any of the issues above, it is important to take care of them as soon as possible. Ignoring these issues can turn into costly repairs or replacements. When you need a reliable plumbing team to turn to, look no further than Clear Comfort Plumbing, Heating & Cooling. We have been serving residents in the Holly Springs, Apex, and Fuquay-Varina, NC area for years.",
-          "Our team of skilled plumbers is equipped with the knowledge and tools to diagnose and resolve any plumbing issues efficiently. We are committed to providing exceptional service and ensuring your plumbing system is in optimal condition. Don't wait until a minor issue becomes a major problem—reach out to us today for reliable plumbing repair solutions."
+ "Our team of skilled plumbers is equipped with the knowledge and tools to diagnose and resolve any plumbing issues efficiently. We are committed to providing exceptional service and ensuring your plumbing system is in optimal condition. Don't wait until a minor issue becomes a major problem reach out to us today for reliable plumbing repair solutions."
         ]
       }
     ]
@@ -414,15 +414,15 @@ export const POSTS: BlogPost[] = [
           "Your HVAC system plays a crucial part in maintaining a comfortable living environment. However, like any other mechanical system, it may encounter issues over time. If you notice any signs that your system needs repair, getting it checked out by a professional in a timely manner is essential for the overall well-being of your home."
         ],
         "bullets": [
-          "Improved Energy Efficiency — Over time, wear and tear can cause your system to work harder, leading to increased energy consumption and higher utility bills. By addressing issues promptly, such as clogged filters, faulty thermostats, or leaky ducts, HVAC repair ensures that your system operates at its optimal efficiency.",
-          "Enhanced Indoor Air Quality — Your HVAC system plays a vital role in maintaining indoor air quality. However, if it's not functioning correctly, it can circulate dust, allergens, and pollutants throughout your home. Repairs can address issues like dirty filters, mold growth, or malfunctioning ventilation systems, ensuring that the air you breathe is clean and healthy.",
-          "Extended Lifespan — Regular repairs and maintenance can significantly extend the lifespan of your system. By addressing minor issues before they escalate into major problems, you can prevent premature system failure and the need for costly replacements."
+ "Improved Energy Efficiency Over time, wear and tear can cause your system to work harder, leading to increased energy consumption and higher utility bills. By addressing issues promptly, such as clogged filters, faulty thermostats, or leaky ducts, HVAC repair ensures that your system operates at its optimal efficiency.",
+ "Enhanced Indoor Air Quality Your HVAC system plays a vital role in maintaining indoor air quality. However, if it's not functioning correctly, it can circulate dust, allergens, and pollutants throughout your home. Repairs can address issues like dirty filters, mold growth, or malfunctioning ventilation systems, ensuring that the air you breathe is clean and healthy.",
+ "Extended Lifespan Regular repairs and maintenance can significantly extend the lifespan of your system. By addressing minor issues before they escalate into major problems, you can prevent premature system failure and the need for costly replacements."
         ]
       },
       {
         "heading": "Contact Our HVAC & Plumbing Company Today",
         "paragraphs": [
-          "Investing in repairs for your HVAC system is a wise decision that ensures your home remains comfortable. Don't wait for major issues to arise — contact Clear Comfort Plumbing, Heating & Cooling today to schedule regular maintenance and address any problems promptly to keep your HVAC system running smoothly."
+ "Investing in repairs for your HVAC system is a wise decision that ensures your home remains comfortable. Don't wait for major issues to arise contact Clear Comfort Plumbing, Heating & Cooling today to schedule regular maintenance and address any problems promptly to keep your HVAC system running smoothly."
         ]
       }
     ]
@@ -440,11 +440,11 @@ export const POSTS: BlogPost[] = [
           "Your water heater is an essential appliance that provides hot water for many of our daily activities, such as washing dishes and bathing. However, water heaters are mechanical systems that experience wear and tear, which leads to issues over time. To ensure that your water heater is always providing you with a reliable source of hot water, you need to perform regular maintenance and always keep an eye out for the warning signs. Noticing signs early can prevent costly repairs and disruptions to your hot water source. These warning signs include the following:"
         ],
         "bullets": [
-          "Inconsistent or Insufficient Hot Water — If you notice that your hot water supply is insufficient for your daily needs or is inconsistent, you have an issue. Potential causes include a faulty heating element, a malfunctioning thermostat, a leak in the tank, or sediment buildup. Regardless of the cause, you should have your water heater inspected by a professional plumbing contractor.",
-          "Strange Noises — Noticing unusual noises from your water heater, such as banging, popping, or rumbling sounds? Don't ignore it! It is likely being caused by a buildup of sediment, which creates a barrier between the heating element and the water in the tank. A plumber can flush out your tank and clear up the sediment buildup for you.",
-          "Leaks or Moisture — Water pooling around your water heater or signs of moisture on the tank or surrounding pipes are clear indications of a problem. Leaks can occur for a variety of reasons, including a faulty pressure relief valve, a cracked tank, or loose connections. Leaks can lead to mold growth, water damage, and even structural damage to your home. You need to have any leaks identified and repaired to prevent further damage.",
-          "Discolored or Rusty Water — Your water should never be discolored in any way. Discolored water is a clear sign of an issue and a potential health hazard. Rusty-colored water is probably the result of corrosion inside the water tank or the water lines in your home. Corrosion is often caused by sediment buildup and aging tanks.",
-          "Foul Odors — Foul odors emanating from your hot water taps can be a result of bacteria growth inside your water heater tank. This can happen when the temperature is set too low or when the tank is not flushed regularly. A professional can clean and disinfect the tank, eliminating the odor and ensuring that your water is safe to use."
+ "Inconsistent or Insufficient Hot Water If you notice that your hot water supply is insufficient for your daily needs or is inconsistent, you have an issue. Potential causes include a faulty heating element, a malfunctioning thermostat, a leak in the tank, or sediment buildup. Regardless of the cause, you should have your water heater inspected by a professional plumbing contractor.",
+ "Strange Noises Noticing unusual noises from your water heater, such as banging, popping, or rumbling sounds? Don't ignore it! It is likely being caused by a buildup of sediment, which creates a barrier between the heating element and the water in the tank. A plumber can flush out your tank and clear up the sediment buildup for you.",
+ "Leaks or Moisture Water pooling around your water heater or signs of moisture on the tank or surrounding pipes are clear indications of a problem. Leaks can occur for a variety of reasons, including a faulty pressure relief valve, a cracked tank, or loose connections. Leaks can lead to mold growth, water damage, and even structural damage to your home. You need to have any leaks identified and repaired to prevent further damage.",
+ "Discolored or Rusty Water Your water should never be discolored in any way. Discolored water is a clear sign of an issue and a potential health hazard. Rusty-colored water is probably the result of corrosion inside the water tank or the water lines in your home. Corrosion is often caused by sediment buildup and aging tanks.",
+ "Foul Odors Foul odors emanating from your hot water taps can be a result of bacteria growth inside your water heater tank. This can happen when the temperature is set too low or when the tank is not flushed regularly. A professional can clean and disinfect the tank, eliminating the odor and ensuring that your water is safe to use."
         ]
       },
       {

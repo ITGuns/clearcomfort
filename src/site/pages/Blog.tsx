@@ -70,7 +70,7 @@ export default function Blog() {
         icon={BookOpen}
         eyebrow="Resource center"
         title="Advice for a comfortable home"
-        lead="Helpful tips, seasonal advice and plain-English guides from our technicians — for homeowners across the Holly Springs, Apex, and Fuquay-Varina communities."
+ lead="Helpful tips, seasonal advice and plain-English guides from our technicians for homeowners across the Holly Springs, Apex, and Fuquay-Varina communities."
         image={PAGE_IMAGES.blog}
       />
 

@@ -19,7 +19,7 @@ export default function Reviews() {
   usePageMeta({
     title: 'Customer Reviews & Testimonials | Clear Comfort Plumbing, Heating & Cooling',
     description:
-      'Read real reviews from Clear Comfort customers across Holly Springs, Apex and Fuquay-Varina, NC — via Facebook and Housecall Pro.',
+ 'Read real reviews from Clear Comfort customers across Holly Springs, Apex and Fuquay-Varina, NC via Facebook and Housecall Pro.',
     path: '/testimonials',
   })
 

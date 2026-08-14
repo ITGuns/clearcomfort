@@ -17,7 +17,7 @@ import { useToast } from '@/components/ui/Toast'
  * no Settings control to connect one. These records track who you have ASKED,
  * so the wording says exactly that rather than implying a message went out.
  */
-const ASK_NOTE = 'Marked as asked. Send them the link yourself — nothing goes out automatically.'
+const ASK_NOTE = 'Marked as asked. Send them the link yourself nothing goes out automatically.'
 
 const KPIS: { status: ReviewStatus; label: string; icon: LucideIcon; tone: 'brand' | 'flame' | 'sky' | 'green' }[] = [
   { status: 'not_requested', label: 'Not requested', icon: CircleDashed, tone: 'brand' },
@@ -28,7 +28,7 @@ const KPIS: { status: ReviewStatus; label: string; icon: LucideIcon; tone: 'bran
 ]
 
 function fmtDate(iso: string | null): string {
-  if (!iso) return '—'
+ if (!iso) return ' '
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
@@ -78,7 +78,7 @@ export default function ReviewsAdmin() {
    */
   const markReminded = (r: ReviewRequest) => {
     db.upsert<ReviewRequest>('reviews', { ...r, status: 'reminder_needed' })
-    toast(`Noted as needing a nudge — send ${r.customerName} the link again yourself.`, 'info')
+ toast(`Noted as needing a nudge send ${r.customerName} the link again yourself.`, 'info')
   }
 
   const markCompleted = (r: ReviewRequest) => {
@@ -118,15 +118,15 @@ export default function ReviewsAdmin() {
     <>
       <PageHeader
         title="Reviews"
-        description="Track which customers you have asked for a review after a completed job. Saved to the shared database — but nothing is sent for you, so send the link yourself."
+ description="Track which customers you have asked for a review after a completed job. Saved to the shared database but nothing is sent for you, so send the link yourself."
         actions={
           // Disabled buttons swallow hover, so the tooltip lives on the wrapper.
-          <span title={noEligibleLeads ? 'No completed or won leads yet — a job has to be finished before its customer can be asked for a review.' : undefined}>
+ <span title={noEligibleLeads? 'No completed or won leads yet a job has to be finished before its customer can be asked for a review.': undefined}>
             <Button
               variant="secondary"
               size="sm"
               disabled={noEligibleLeads}
-              aria-label={noEligibleLeads ? 'Request review — unavailable until a lead reaches completed or won status' : undefined}
+ aria-label={noEligibleLeads? 'Request review unavailable until a lead reaches completed or won status': undefined}
               onClick={openModal}
             >
               <Plus className="size-4" aria-hidden="true" />
@@ -166,8 +166,8 @@ export default function ReviewsAdmin() {
                 title="No review requests yet"
                 hint={
                   noEligibleLeads
-                    ? 'A review request is attached to a finished job, and no lead has reached completed or won status yet. Move a lead to completed or won on the Leads page — or set its status to “Review requested” there and the tracker record is created for you.'
-                    : 'Use “Request review” above to queue one for a completed or won lead — or set that lead’s status to “Review requested” on the Leads page and the tracker record is created for you.'
+? 'A review request is attached to a finished job, and no lead has reached completed or won status yet. Move a lead to completed or won on the Leads page or set its status to “Review requested” there and the tracker record is created for you.'
+: 'Use “Request review” above to queue one for a completed or won lead or set that lead’s status to “Review requested” on the Leads page and the tracker record is created for you.'
                 }
               />
               <p className="text-center text-xs text-slate-500">
@@ -221,7 +221,7 @@ export default function ReviewsAdmin() {
                           </Button>
                         </span>
                       )}
-                      {r.status === 'completed' && <span className="text-slate-400">—</span>}
+ {r.status === 'completed' && <span className="text-slate-400"> </span>}
                     </td>
                   </tr>
                 ))}
@@ -289,7 +289,7 @@ export default function ReviewsAdmin() {
             label="Customer"
             required
             placeholder={noEligibleLeads ? 'No completed or won leads yet' : 'Select a completed or won lead…'}
-            options={eligibleLeads.map((l) => ({ value: l.id, label: `${l.name} — ${l.service}` }))}
+ options={eligibleLeads.map((l) => ({ value: l.id, label: `${l.name} ${l.service}` }))}
             value={modalLeadId}
             onChange={(e) => setModalLeadId(e.target.value)}
             hint="Only leads marked completed or won are listed."
@@ -305,7 +305,7 @@ export default function ReviewsAdmin() {
             onChange={(e) => setModalPlatform(e.target.value as 'google' | 'facebook')}
           />
           <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
-            Nothing is sent for you — copy the review link and send it yourself. This only records that you asked, for
+ Nothing is sent for you copy the review link and send it yourself. This only records that you asked, for
             actually reach customers.
           </p>
           <div className="flex justify-end gap-2">

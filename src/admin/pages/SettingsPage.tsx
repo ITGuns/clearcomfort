@@ -148,13 +148,13 @@ function AccountSettings() {
           <h3 className="font-display text-sm font-extrabold text-brand-950">Sign-in email</h3>
         </div>
         <p className="text-xs leading-relaxed text-slate-500">
-          Currently <strong className="text-brand-800">{profile.email}</strong>. The change takes effect immediately —
-          no confirmation email — and the new address becomes your only sign-in, so type it carefully.
+ Currently <strong className="text-brand-800">{profile.email}</strong>. The change takes effect immediately 
+ no confirmation email and the new address becomes your only sign-in, so type it carefully.
         </p>
         {/*
           autoComplete is off on these fields on purpose. Marking them "email" and
           "current-password" told the browser this was a sign-in form, so it
-          filled in the saved address and password — which meant "New email"
+ filled in the saved address and password which meant "New email"
           arrived pre-filled with the address you already have, and the password
           box showed whatever the browser had saved, stale after a change. It
           also quietly defeated the point of the box: it exists to prove someone
@@ -206,7 +206,7 @@ function AccountSettings() {
           <h3 className="font-display text-sm font-extrabold text-brand-950">Password</h3>
         </div>
         <p className="text-xs leading-relaxed text-slate-500">
-          At least 8 characters. Stored only as a hash, so nobody — including us — can read it back.
+ At least 8 characters. Stored only as a hash, so nobody including us can read it back.
         </p>
         <Input
           label="Current password"
@@ -279,21 +279,21 @@ export default function SettingsPage() {
     // to be a no-op against Postgres that still reported success.
     const ok = window.confirm(
       remote
-        ? 'Delete ALL customer data?\n\nThis permanently deletes every lead, opportunity, conversation, appointment, review request and content item from the database — for every staff member, on every device, not just this browser.\n\nThere is no undo and no backup.'
+? 'Delete ALL customer data?\n\nThis permanently deletes every lead, opportunity, conversation, appointment, review request and content item from the database for every staff member, on every device, not just this browser.\n\nThere is no undo and no backup.'
         : 'Start empty? This deletes every lead, opportunity, conversation, appointment and review request in this browser plus the analytics event log, and does NOT restore the demo seed. The content registry and the review URL saved on this page are kept.',
     )
     if (!ok) return
 
     if (!remote) {
       db.clear()
-      toast('All data cleared — the dashboard is now empty.', 'info')
+ toast('All data cleared the dashboard is now empty.', 'info')
       return
     }
 
     setBusy('clear')
     const { error } = await db.clearRemote()
     setBusy(null)
-    if (error) return toast(`Nothing was deleted — ${error}`, 'warning')
+ if (error) return toast(`Nothing was deleted ${error}`, 'warning')
     toast('All records deleted from the database.', 'info')
   }
 
@@ -348,9 +348,9 @@ export default function SettingsPage() {
             {/* Was "the link customers are sent to when a review request goes
                 out". Nothing sends review requests, and the public site's review
                 links come from BUSINESS.googleReviewUrl in constants.ts, not from
-                here — so this described a delivery path that does not exist. */}
+ here so this described a delivery path that does not exist. */}
             <p className="text-xs leading-relaxed text-slate-500">
-              Where the Reviews page points you when you ask a customer for a review — copy it into a text or email
+ Where the Reviews page points you when you ask a customer for a review copy it into a text or email
               yourself. Nothing is sent automatically. Saved on this device only, and the review links on the public
               website are set in the site’s code, not here.
             </p>
@@ -383,7 +383,7 @@ export default function SettingsPage() {
                   {remote ? (
                     <>
                       Leads, opportunities, conversations, appointments, review requests and content live in the
-                      Supabase database — <strong className="text-flame-700">shared by every staff member</strong>, not
+ Supabase database <strong className="text-flame-700">shared by every staff member</strong>, not
                       stored in this browser. Deleting here removes them for everyone, permanently, with no backup.
                     </>
                   ) : (
@@ -404,8 +404,8 @@ export default function SettingsPage() {
                   </h4>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
                     {remote
-                      ? 'Permanently deletes every lead, opportunity, conversation, appointment, review request and content item from the database, for all staff. Use this only to clear test records before going live — once real customer enquiries arrive there is no way to get them back.'
-                      : 'Empties leads, opportunities, conversations, appointments, review requests and the analytics event log — no demo records come back. The content registry and the review URL saved above are kept.'}
+? 'Permanently deletes every lead, opportunity, conversation, appointment, review request and content item from the database, for all staff. Use this only to clear test records before going live once real customer enquiries arrive there is no way to get them back.'
+: 'Empties leads, opportunities, conversations, appointments, review requests and the analytics event log no demo records come back. The content registry and the review URL saved above are kept.'}
                   </p>
                 </div>
                 <Button size="sm" variant="primary" onClick={clearAllData} disabled={busy !== null}>
@@ -422,7 +422,7 @@ export default function SettingsPage() {
                     <h4 className="font-display text-sm font-bold text-brand-950">Restore the samples</h4>
                     <p className="mt-1 text-xs leading-relaxed text-slate-500">
                       Wipes current data and puts the original demo records back, so the dashboard is populated for a walkthrough. This one also
-                      erases the integration values and review URL saved above — they return to their defaults.
+ erases the integration values and review URL saved above they return to their defaults.
                     </p>
                   </div>
                   <Button size="sm" variant="outline" onClick={resetDemoData}>

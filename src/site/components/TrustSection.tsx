@@ -10,7 +10,7 @@ const POINTS = [
   {
     Icon: HandHeart,
     title: 'Locally owned & family-operated',
-    text: 'Clear Comfort is owned and operated by our family — the work we perform is incredibly important to every member of the team.',
+ text: 'Clear Comfort is owned and operated by our family the work we perform is incredibly important to every member of the team.',
   },
   {
     Icon: Home,
@@ -20,7 +20,7 @@ const POINTS = [
   {
     Icon: Receipt,
     title: 'Straightforward pricing',
-    text: 'We’re not out to trick you with “cheapest deals” or sell services you don’t want — just fair, competitive rates and a cost estimate up front.',
+ text: 'We’re not out to trick you with “cheapest deals” or sell services you don’t want just fair, competitive rates and a cost estimate up front.',
   },
   {
     Icon: BadgeCheck,

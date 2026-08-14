@@ -54,7 +54,7 @@ const RULES: Rule[] = [
     test: /\b(ac|a\/c|air.?condition|cool|cold air|blowing warm|freon|refrigerant)\b/i,
     service: 'HVAC Repair',
     reply:
-      'That sounds like a job for our HVAC repair team. Common signs like warm air, weak airflow, or unusual noises usually mean the system needs a professional look — I can’t diagnose it from here, but the team can. Want me to take a service request, or you can call/text (919) 616-4625.',
+ 'That sounds like a job for our HVAC repair team. Common signs like warm air, weak airflow, or unusual noises usually mean the system needs a professional look I can’t diagnose it from here, but the team can. Want me to take a service request, or you can call/text (919) 616-4625.',
     chips: ['Request HVAC repair', 'HVAC tips first'],
   },
   {
@@ -62,14 +62,14 @@ const RULES: Rule[] = [
     test: /\b(water heater|hot water|no hot|lukewarm)\b/i,
     service: 'Water Heater Repair',
     reply:
-      'Water heater trouble — inconsistent temperature, rumbling or popping noises, discolored water, or pooling around the base — is worth prompt attention before it becomes water damage. Our team repairs heating elements, pilot lights, valves, anode rods and more. Shall I take a request?',
+ 'Water heater trouble inconsistent temperature, rumbling or popping noises, discolored water, or pooling around the base is worth prompt attention before it becomes water damage. Our team repairs heating elements, pilot lights, valves, anode rods and more. Shall I take a request?',
     chips: ['Request water heater repair', 'Repair vs replace?'],
   },
   {
     test: /\b(heat|heating|heater|furnace|no heat|warm(?!.*water))\b/i,
     service: 'HVAC Repair',
     reply:
-      'No heat is no fun. Quick things worth checking: thermostat settings, the circuit breaker, and the air filter — a clogged filter can shut a system down. If that doesn’t fix it, our team can diagnose and repair it. Want me to set up a request?',
+ 'No heat is no fun. Quick things worth checking: thermostat settings, the circuit breaker, and the air filter a clogged filter can shut a system down. If that doesn’t fix it, our team can diagnose and repair it. Want me to set up a request?',
     chips: ['Request heating repair', 'Talk to a human'],
   },
   {
@@ -89,41 +89,41 @@ const RULES: Rule[] = [
     test: /\b(clog|drain|toilet|sink|garbage disposal|disposal|backed? up)\b/i,
     service: 'Plumbing Repair',
     reply:
-      'Frequent clogs are often buildup from grease, soap scum or hair — sometimes tree roots or older pipes. Our plumbers can find the real cause and fix it for good. Want me to set up a plumbing repair request?',
+ 'Frequent clogs are often buildup from grease, soap scum or hair sometimes tree roots or older pipes. Our plumbers can find the real cause and fix it for good. Want me to set up a plumbing repair request?',
     chips: ['Request plumbing repair'],
   },
   {
     test: /\b(filter|filtration|drinking water|water quality|well water|reverse osmosis|purif)\b/i,
     service: 'Water Filtration',
     reply:
-      'We offer whole-house filtration, under-sink filters, reverse osmosis systems, and UV purifiers (a must for well water). The team assesses your water and recommends the right fit — no upsells. Want to request an assessment?',
+ 'We offer whole-house filtration, under-sink filters, reverse osmosis systems, and UV purifiers (a must for well water). The team assesses your water and recommends the right fit no upsells. Want to request an assessment?',
     chips: ['Request water assessment'],
   },
   {
     test: /\b(crawl ?space|encapsulat|vapor barrier|dehumidif|duct)\b/i,
     service: 'Crawl Space Services',
     reply:
-      'Our crawl space services cover encapsulation, moisture barriers, dehumidifier installation, and ductwork replacement — good for preventing mold, cutting energy costs, and improving indoor air quality. Shall I request an assessment for you?',
+ 'Our crawl space services cover encapsulation, moisture barriers, dehumidifier installation, and ductwork replacement good for preventing mold, cutting energy costs, and improving indoor air quality. Shall I request an assessment for you?',
     chips: ['Request crawl space assessment'],
   },
   {
     test: /\b(backflow)\b/i,
     service: 'Backflow Services',
     reply:
-      'Backflow testing checks that the connection between drinking water and non-potable water is keeping them separated — recommended at least once a year. We offer it through our sister company, Cary Backflow. Want me to set up a request?',
+ 'Backflow testing checks that the connection between drinking water and non-potable water is keeping them separated recommended at least once a year. We offer it through our sister company, Cary Backflow. Want me to set up a request?',
     chips: ['Request backflow testing'],
   },
   {
     test: /\b(maintenance|tune.?up|6-?c|check.?up)\b/i,
     service: 'HVAC Maintenance',
     reply:
-      'Smart move — annual maintenance keeps systems efficient. Our “6-C” plan covers: clean coils, check refrigerant charge, check electrical connections, clean blower wheel, clean burner, and condensate lines vacuumed. Want me to request it for you?',
+ 'Smart move annual maintenance keeps systems efficient. Our “6-C” plan covers: clean coils, check refrigerant charge, check electrical connections, clean blower wheel, clean burner, and condensate lines vacuumed. Want me to request it for you?',
     chips: ['Request maintenance'],
   },
   {
     test: /\b(price|cost|how much|estimate|quote|fee)\b/i,
     reply:
-      'I don’t have pricing to share — costs genuinely depend on the specific job. The team provides cost estimates before work begins, so you’ll know what to expect. Want me to set up a request so they can give you a real number?',
+ 'I don’t have pricing to share costs genuinely depend on the specific job. The team provides cost estimates before work begins, so you’ll know what to expect. Want me to set up a request so they can give you a real number?',
     chips: ['Request an estimate', 'Talk to a human'],
   },
   {
@@ -134,7 +134,7 @@ const RULES: Rule[] = [
   {
     test: /\b(hour|open|emergency|weekend|tonight|right now|urgent)\b/i,
     reply:
-      'For anything urgent, the fastest way to reach the team is calling or texting (919) 616-4625 — I can’t check real-time availability from here. I can also log a request so they follow up as soon as possible.',
+ 'For anything urgent, the fastest way to reach the team is calling or texting (919) 616-4625 I can’t check real-time availability from here. I can also log a request so they follow up as soon as possible.',
     chips: ['Request service', 'Call (919) 616-4625'],
   },
   {
@@ -143,7 +143,7 @@ const RULES: Rule[] = [
   },
   {
     test: /\b(human|person|call me|talk|phone)\b/i,
-    reply: `Absolutely — call or text the team directly at ${BUSINESS.phone}, or email ${BUSINESS.email}. Or I can take your info and have them reach out.`,
+ reply: `Absolutely call or text the team directly at ${BUSINESS.phone}, or email ${BUSINESS.email}. Or I can take your info and have them reach out.`,
     chips: ['Request a callback'],
   },
 ]
@@ -178,7 +178,7 @@ function answerFor(
     fallback: true,
     msg: {
       from: 'assistant',
-      text: 'I want to make sure you get the right help — I’m a simple guide, so I may have missed that. Anything you type here goes to the team and they can reply in this chat. Meanwhile, try one of these:',
+ text: 'I want to make sure you get the right help I’m a simple guide, so I may have missed that. Anything you type here goes to the team and they can reply in this chat. Meanwhile, try one of these:',
       chips: ['AC isn’t cooling', 'Plumbing leak', 'Water heater trouble', 'Request a callback'],
     },
   }
@@ -301,7 +301,7 @@ export function AssistantWidget() {
   const startCapture = (service: string) => {
     setLeadDraft((d) => ({ ...d, service }))
     setCapture('name')
-    say({ from: 'assistant', text: `Great — I’ll take a ${service} request. What’s your name?` })
+ say({ from: 'assistant', text: `Great I’ll take a ${service} request. What’s your name?` })
   }
 
   const finishCapture = async (draft: typeof leadDraft, finalCustomerText: string) => {
@@ -334,11 +334,11 @@ export function AssistantWidget() {
     // Order matters: the lead must exist before it can be referenced.
     if (result.status === 'delivered') {
       if (currentToken()) {
-        await linkToLead(lead.id, `Comfort assistant — ${draft.service}`)
+ await linkToLead(lead.id, `Comfort assistant ${draft.service}`)
       } else {
         // Chat never reached the server (offline, or storage blocked), so no
         // thread exists to claim — save the transcript on its own instead.
-        await attachConversation(lead, `Comfort assistant — ${draft.service}`, transcript)
+ await attachConversation(lead, `Comfort assistant ${draft.service}`, transcript)
       }
     }
     track('chat_lead_created', { service: draft.service, delivery: result.status })
@@ -348,7 +348,7 @@ export function AssistantWidget() {
       text:
         result.status === 'delivered'
           ? `All set, ${firstName}! Your ${draft.service} request is with the team and they’ll reach out to confirm. Anything else I can help with?`
-          : `Thanks, ${firstName} — I couldn’t submit your ${draft.service} request just now, so it hasn’t reached the team. The fastest way to reach us is to call or text ${BUSINESS.phone}, or email ${BUSINESS.email}.`,
+: `Thanks, ${firstName} I couldn’t submit your ${draft.service} request just now, so it hasn’t reached the team. The fastest way to reach us is to call or text ${BUSINESS.phone}, or email ${BUSINESS.email}.`,
       chips: ['Ask another question'],
     })
   }
@@ -362,7 +362,7 @@ export function AssistantWidget() {
       say({ from: 'assistant', text: `Thanks, ${text.split(' ')[0]}. Best phone number to reach you?` })
     } else if (capture === 'phone') {
       if (!/^[\d\s()+.-]{7,}$/.test(text)) {
-        say({ from: 'assistant', text: 'That doesn’t look like a phone number — mind trying again? (e.g. (919) 555-0123)' })
+ say({ from: 'assistant', text: 'That doesn’t look like a phone number mind trying again? (e.g. (919) 555-0123)' })
         return
       }
       draft.phone = text
@@ -372,7 +372,7 @@ export function AssistantWidget() {
     } else if (capture === 'email') {
       const errs = validateContact({ name: draft.name, phone: draft.phone, email: text })
       if (errs.email) {
-        say({ from: 'assistant', text: 'Hmm, that email doesn’t look right — could you re-type it?' })
+ say({ from: 'assistant', text: 'Hmm, that email doesn’t look right could you re-type it?' })
         return
       }
       draft.email = text
@@ -479,7 +479,7 @@ export function AssistantWidget() {
               </span>
               <div>
                 <p className="font-display text-sm font-bold">Home Comfort Assistant</p>
-                <p className="text-[11px] text-brand-100/80">Automated guide — not a professional inspection</p>
+ <p className="text-[11px] text-brand-100/80">Automated guide not a professional inspection</p>
               </div>
             </div>
             <button

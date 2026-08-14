@@ -14,7 +14,7 @@ export default function fluidSimulation(canvas) {
   let config = {
     SIM_RESOLUTION: 200,
     DYE_RESOLUTION: 512,
-    DENSITY_DISSIPATION: 0.94, // ink clears faster — currents, not saturated blobs
+ DENSITY_DISSIPATION: 0.94, // ink clears faster currents, not saturated blobs
     VELOCITY_DISSIPATION: 0.96,
     PRESSURE_DISSIPATION: 0.8,
     PRESSURE_ITERATIONS: 20,
@@ -819,7 +819,7 @@ export default function fluidSimulation(canvas) {
   let virtualColor = null
   let lastVColorTime = 0
   const engineStart = Date.now()
-  const ORBIT_RADIUS = 300 // px — the auto-cursor circles the centre at this radius
+ const ORBIT_RADIUS = 300 // px the auto-cursor circles the centre at this radius
   const ORBIT_SPEED = 0.026 // rad/frame (~4 s per loop)
   const ORBIT_START_DELAY = 700 // ms after load before the auto-cursor begins (burst plays first)
 

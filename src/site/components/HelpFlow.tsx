@@ -25,7 +25,7 @@ export function HelpFlow() {
           id="help-flow-heading"
           eyebrow="Fast, guided help"
           title="What can we help you with?"
-          lead="Pick what’s happening and we’ll route your request to the right team — it takes about 30 seconds. We’ll confirm everything with you before any visit."
+ lead="Pick what’s happening and we’ll route your request to the right team it takes about 30 seconds. We’ll confirm everything with you before any visit."
         />
         <div className="mx-auto mt-10 max-w-4xl">
           <ul className="flex flex-wrap justify-center gap-2.5" role="list">
@@ -61,7 +61,7 @@ export function HelpFlow() {
                     <span className="inline-flex items-center gap-1 font-bold text-brand-700">
                       {selected.service} <ArrowRight className="size-3.5" aria-hidden="true" />
                     </span>{' '}
-                    — tell us a little more and the team will take it from here.
+ tell us a little more and the team will take it from here.
                   </p>
                   <LeadForm key={selected.id} initialService={selected.service} />
                 </div>

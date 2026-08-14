@@ -73,9 +73,9 @@ export default function Privacy() {
                   any details you type about the problem.
                 </li>
                 <li>
-                  <strong className="text-brand-900">Website usage.</strong> We record basic interaction events — such as
+ <strong className="text-brand-900">Website usage.</strong> We record basic interaction events such as
                   which service pages are viewed, when a request form is started or completed, and when the assistant is
-                  opened — so we can understand which parts of the site are useful. These events do not include your
+ opened so we can understand which parts of the site are useful. These events do not include your
                   name, contact details, or the content of anything you type.
                 </li>
               </ul>
@@ -101,7 +101,7 @@ export default function Privacy() {
               <p>
                 {LEAD_DELIVERY_ENABLED
                   ? 'When you submit a request, it is transmitted over an encrypted connection to the service we use to receive and store enquiries, and delivered to our team.'
-                  : 'Online request submission is not currently active on this site. If a request cannot be delivered, we tell you so on screen and ask you to call, text, or email us instead — nothing is quietly discarded.'}
+: 'Online request submission is not currently active on this site. If a request cannot be delivered, we tell you so on screen and ask you to call, text, or email us instead nothing is quietly discarded.'}
               </p>
               <p>
                 Website usage events are stored in your own browser on the device you are using. They are not attached
@@ -121,7 +121,7 @@ export default function Privacy() {
               <p>
                 Our service-area page embeds a Google map so you can see the area we cover. When that map loads, your
                 browser contacts Google directly, and Google may receive your IP address and set its own cookies under
-                its terms — the same as visiting Google Maps. We do not receive any of that information, and the map is
+ its terms the same as visiting Google Maps. We do not receive any of that information, and the map is
                 not used to identify you.
               </p>
             </Section>
@@ -144,7 +144,7 @@ export default function Privacy() {
                 or {BUSINESS.phone} and we will respond.
               </p>
               <p>
-                If you would rather not use this website at all, you are always welcome to simply call or text us — no
+ If you would rather not use this website at all, you are always welcome to simply call or text us no
                 form required.
               </p>
             </Section>

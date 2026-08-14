@@ -32,7 +32,7 @@ export const CITIES: CityContent[] = [
       }
     ],
     "metaTitle": "HVAC Repair Services for Holly Springs, NC | Clear Comfort Plumbing, Heating & Cooling",
-    "metaDescription": "HVAC repair and plumbing repair services in Holly Springs, NC from Clear Comfort Plumbing, Heating & Cooling — locally owned, family-operated."
+ "metaDescription": "HVAC repair and plumbing repair services in Holly Springs, NC from Clear Comfort Plumbing, Heating & Cooling locally owned, family-operated."
   },
   {
     "slug": "apex-nc",
@@ -52,10 +52,10 @@ export const CITIES: CityContent[] = [
       {
         "heading": "Signs You Need Water Heater Repair",
         "bullets": [
-          "Inconsistent Temperature — If your water is quickly going from hot to cold or vice versa, this is a clear indication that something may be wrong with your water heater. This could be due to a faulty thermostat or sediment buildup in the tank.",
-          "Lifespan — The average lifespan of a water heater is around 8-12 years. If your water heater is approaching or exceeding this range, it's more likely to experience breakdowns and inefficiency. Regular maintenance and repairs can help extend its lifespan.",
-          "Leaks or Pooling Water — Any signs of pooling or leaking around your water heater should not be ignored. Leaks can be caused by a variety of issues, including a faulty valve, a cracked tank, or loose connections. Prompt attention to these leaks can prevent further damage and potential flooding.",
-          "Strange Noises — Unusual noises such as popping, banging, or rumbling sounds coming from your water heater can be a sign of sediment buildup. Over time, minerals and debris can accumulate at the bottom of the tank, causing these noises and reducing the efficiency of your water heater."
+ "Inconsistent Temperature If your water is quickly going from hot to cold or vice versa, this is a clear indication that something may be wrong with your water heater. This could be due to a faulty thermostat or sediment buildup in the tank.",
+ "Lifespan The average lifespan of a water heater is around 8-12 years. If your water heater is approaching or exceeding this range, it's more likely to experience breakdowns and inefficiency. Regular maintenance and repairs can help extend its lifespan.",
+ "Leaks or Pooling Water Any signs of pooling or leaking around your water heater should not be ignored. Leaks can be caused by a variety of issues, including a faulty valve, a cracked tank, or loose connections. Prompt attention to these leaks can prevent further damage and potential flooding.",
+ "Strange Noises Unusual noises such as popping, banging, or rumbling sounds coming from your water heater can be a sign of sediment buildup. Over time, minerals and debris can accumulate at the bottom of the tank, causing these noises and reducing the efficiency of your water heater."
         ]
       },
       {

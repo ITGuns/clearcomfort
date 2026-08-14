@@ -29,8 +29,8 @@ export default function FaqPage() {
       <PageHero
         icon={CircleHelp}
         eyebrow="Help center"
-        title="HVAC & Plumbing Repair — Frequently Asked Questions"
-        lead="Search our most common questions, or filter by topic. Can’t find what you need? Ask us directly — we’re happy to help."
+ title="HVAC & Plumbing Repair Frequently Asked Questions"
+ lead="Search our most common questions, or filter by topic. Can’t find what you need? Ask us directly we’re happy to help."
         image={PAGE_IMAGES.faq}
       />
       <section className="py-16 sm:py-20">
@@ -61,7 +61,7 @@ export default function FaqPage() {
                     Still have questions?
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                    Ask us directly — we’re happy to help. Call or text and we’ll walk you through it in plain English.
+ Ask us directly we’re happy to help. Call or text and we’ll walk you through it in plain English.
                   </p>
                   <div className="mt-5 flex flex-col gap-2.5">
                     <Button

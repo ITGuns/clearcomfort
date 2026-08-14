@@ -240,7 +240,7 @@ export default function ServicePage({ slug }: { slug: string }) {
         <ContactPanel initialService={FORM_SERVICE[service.slug]} title={`Request ${service.name.toLowerCase()} today`} />
       </div>
 
-      <CtaBanner title="Prefer to talk it through?" lead="Call or text and tell us what’s going on — we’ll point you in the right direction and set you up with an appointment and cost estimate." ctaLabel={service.ctaLabel} />
+ <CtaBanner title="Prefer to talk it through?" lead="Call or text and tell us what’s going on we’ll point you in the right direction and set you up with an appointment and cost estimate." ctaLabel={service.ctaLabel} />
     </>
   )
 }

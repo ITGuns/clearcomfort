@@ -164,7 +164,7 @@ export default function Leads() {
       toast(
         existing
           ? 'Status updated. This customer was already on the Reviews list.'
-          : 'Status updated and the customer was added to the Reviews list — ask them yourself from that page, nothing is sent automatically.',
+: 'Status updated and the customer was added to the Reviews list ask them yourself from that page, nothing is sent automatically.',
         'info',
       )
     } else {
@@ -219,7 +219,7 @@ export default function Leads() {
     <>
       <PageHeader
         title="Leads"
-        description="Every inquiry from the website, phone, chat assistant, and referrals — saved to the shared database and visible to all staff in real time."
+ description="Every inquiry from the website, phone, chat assistant, and referrals saved to the shared database and visible to all staff in real time."
         actions={
           <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}>
             <Plus className="size-4" aria-hidden="true" />
@@ -286,7 +286,7 @@ export default function Leads() {
         <>
           <EmptyState
             title="No leads yet"
-            hint="Leads land here on their own the moment someone reaches out — the quote form on the public site, the Comfort Assistant chat widget (bottom-right of any public page), or a missed call. You can also enter one by hand."
+ hint="Leads land here on their own the moment someone reaches out the quote form on the public site, the Comfort Assistant chat widget (bottom-right of any public page), or a missed call. You can also enter one by hand."
           />
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}>
@@ -318,7 +318,7 @@ export default function Leads() {
               </td>
               <td className="px-4 py-3 text-slate-600">{SOURCE_LABELS[lead.source]}</td>
               <td className="px-4 py-3 whitespace-nowrap text-slate-500">{fmtDate(lead.createdAt)}</td>
-              <td className="px-4 py-3 text-slate-600">{lead.assignedTo ?? <span className="text-slate-400">—</span>}</td>
+ <td className="px-4 py-3 text-slate-600">{lead.assignedTo?? <span className="text-slate-400"> </span>}</td>
             </tr>
           ))}
         </Table>
@@ -370,11 +370,11 @@ export default function Leads() {
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
                   <Phone className="size-3.5 text-slate-400" aria-hidden="true" />
-                  {selected.phone || '—'}
+ {selected.phone || ' '}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Mail className="size-3.5 text-slate-400" aria-hidden="true" />
-                  {selected.email || '—'}
+ {selected.email || ' '}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="size-3.5 text-slate-400" aria-hidden="true" />
@@ -390,11 +390,11 @@ export default function Leads() {
               </div>
               <div>
                 <dt className="text-xs font-bold tracking-wide text-slate-400 uppercase">Property</dt>
-                <dd className="mt-0.5 text-slate-700 capitalize">{selected.propertyType ?? '—'}</dd>
+ <dd className="mt-0.5 text-slate-700 capitalize">{selected.propertyType?? ' '}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold tracking-wide text-slate-400 uppercase">Preferred time</dt>
-                <dd className="mt-0.5 text-slate-700">{selected.preferredTime || '—'}</dd>
+ <dd className="mt-0.5 text-slate-700">{selected.preferredTime || ' '}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold tracking-wide text-slate-400 uppercase">Last updated</dt>

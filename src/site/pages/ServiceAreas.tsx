@@ -12,7 +12,7 @@ import { Reveal } from '../components/Reveal'
 
 export default function ServiceAreas() {
   usePageMeta({
-    title: 'Service Areas — Triangle, NC | Clear Comfort Plumbing, Heating & Cooling',
+ title: 'Service Areas Triangle, NC | Clear Comfort Plumbing, Heating & Cooling',
     description:
       'Clear Comfort serves Holly Springs, Apex, Fuquay-Varina, Cary, Morrisville, Raleigh, Durham and surrounding Triangle-area communities in North Carolina.',
     path: '/service-areas',
@@ -24,7 +24,7 @@ export default function ServiceAreas() {
         icon={MapPin}
         eyebrow="Where we work"
         title="Here to serve you across the Triangle"
-        lead="Rely on our professionals for assistance throughout the Triangle area. We've served countless commercial and residential clients throughout the years — and we're always happy to meet a new one!"
+ lead="Rely on our professionals for assistance throughout the Triangle area. We've served countless commercial and residential clients throughout the years and we're always happy to meet a new one!"
         image={PAGE_IMAGES.home}
       />
 

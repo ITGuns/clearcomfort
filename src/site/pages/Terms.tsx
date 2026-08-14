@@ -62,7 +62,7 @@ export default function Terms() {
 
             <Section title="Requesting service">
               <p>
-                Submitting a request through this website, or through the website assistant, is a request for contact —
+ Submitting a request through this website, or through the website assistant, is a request for contact 
                 it is not a booking, and it does not create a service agreement. A visit is only scheduled once we have
                 spoken with you and confirmed it.
               </p>
@@ -76,7 +76,7 @@ export default function Terms() {
               <p>
                 Nothing on this website is a quote or a binding price. Costs depend on the specific equipment, the
                 condition of the system, parts, and the work actually required. We provide a cost estimate before work
-                begins, and the terms of the work itself are set out in that estimate and the invoice — not on this page.
+ begins, and the terms of the work itself are set out in that estimate and the invoice not on this page.
               </p>
             </Section>
 
@@ -107,7 +107,7 @@ export default function Terms() {
                 available, error-free, or up to date. We may change or remove content at any time.
               </p>
               <p>
-                If a request submitted through the site fails to reach us for any reason, the site will tell you so —
+ If a request submitted through the site fails to reach us for any reason, the site will tell you so 
                 but the reliable way to reach us is always to call or text {BUSINESS.phone}.
               </p>
             </Section>

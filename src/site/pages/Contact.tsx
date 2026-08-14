@@ -18,7 +18,7 @@ export default function Contact() {
   const jsonLd = useMemo(() => [LOCAL_BUSINESS_JSONLD], [])
 
   usePageMeta({
-    title: 'Contact Us — Schedule Service | Clear Comfort Plumbing, Heating & Cooling',
+ title: 'Contact Us Schedule Service | Clear Comfort Plumbing, Heating & Cooling',
     description:
       'Schedule plumbing or HVAC service in Holly Springs, Apex, Fuquay-Varina, NC and the Triangle. Call or text (919) 616-4625, or send a service request online.',
     path: '/contact-us',
@@ -31,7 +31,7 @@ export default function Contact() {
         icon={Phone}
         eyebrow="Contact us"
         title="Contact us today to schedule service"
-        lead="From routine maintenance to repairs, our contractors have the experience and knowledge to get the job done right. Send a request online, or call or text — whichever is easier."
+ lead="From routine maintenance to repairs, our contractors have the experience and knowledge to get the job done right. Send a request online, or call or text whichever is easier."
         image={PAGE_IMAGES.contact}
       >
         <Button href={BUSINESS.phoneHref} variant="white" onClick={() => track('phone_click', { where: 'contact_hero' })}>

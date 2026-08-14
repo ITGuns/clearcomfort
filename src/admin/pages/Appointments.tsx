@@ -60,7 +60,7 @@ export default function Appointments() {
     setStatus(appt, 'confirmed')
     toast(`Appointment for ${appt.customerName} confirmed.`)
     toast(
-      'Marked as confirmed. Nothing was sent to the customer — call or text them yourself.',
+ 'Marked as confirmed. Nothing was sent to the customer call or text them yourself.',
       'info',
     )
   }
@@ -97,7 +97,7 @@ export default function Appointments() {
     <>
       <PageHeader
         title="Appointments"
-        description="Booking requests logged here from website, phone, and chat enquiries. Confirming updates this schedule only — the customer is not notified."
+ description="Booking requests logged here from website, phone, and chat enquiries. Confirming updates this schedule only the customer is not notified."
         actions={
           <Button variant="secondary" size="sm" onClick={() => setModalOpen(true)}>
             <Plus className="size-4" aria-hidden="true" />
@@ -114,7 +114,7 @@ export default function Appointments() {
             title="No appointments yet"
             hint={
               hasLeads
-                ? 'Appointment records are created on this page — use “Log appointment” above to schedule one against an existing lead. Nothing arrives here on its own.'
+? 'Appointment records are created on this page use “Log appointment” above to schedule one against an existing lead. Nothing arrives here on its own.'
                 : 'Appointments are logged here manually against an existing lead, and there are no leads yet.'
             }
           />
@@ -124,7 +124,7 @@ export default function Appointments() {
               <Link to="/admin/leads" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
                 Leads page
               </Link>{' '}
-              — or from the website quote form and the Comfort Assistant chat — then log an
+ or from the website quote form and the Comfort Assistant chat then log an
               appointment for it.
             </p>
           )}
@@ -234,8 +234,8 @@ export default function Appointments() {
             <CalendarDays className="size-5" aria-hidden="true" />
           </span>
           <p className="text-sm leading-relaxed text-slate-600">
-            <span className="font-semibold text-slate-800">Calendar sync is an integration point</span> — booking requests
-            are collected here. There is no calendar sync — this schedule stands on its own.
+ <span className="font-semibold text-slate-800">Calendar sync is an integration point</span> booking requests
+ are collected here. There is no calendar sync this schedule stands on its own.
           </p>
         </div>
       </Card>
@@ -250,8 +250,8 @@ export default function Appointments() {
               <Link to="/admin/leads" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
                 Leads page
               </Link>{' '}
-              — or let the website quote form and the Comfort Assistant chat create the
-              first one — then come back here.
+ or let the website quote form and the Comfort Assistant chat create the
+ first one then come back here.
             </p>
             <div className="flex justify-end pt-1">
               <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
@@ -265,7 +265,7 @@ export default function Appointments() {
               label="Lead"
               required
               placeholder="Select a lead…"
-              options={leads.map((l) => ({ value: l.id, label: `${l.name} — ${l.service}` }))}
+ options={leads.map((l) => ({ value: l.id, label: `${l.name} ${l.service}` }))}
               value={form.leadId}
               onChange={(e) => {
                 const leadId = e.target.value
@@ -300,8 +300,8 @@ export default function Appointments() {
               />
             </div>
             <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-500">
-              Logged appointments start as <span className="font-semibold">requested</span>. Confirm them from this page —
-              the customer is not notified — contact them yourself.
+ Logged appointments start as <span className="font-semibold">requested</span>. Confirm them from this page 
+ the customer is not notified contact them yourself.
             </p>
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="ghost" size="sm" onClick={() => setModalOpen(false)}>

@@ -458,7 +458,7 @@ export function Navbar() {
               }`}
             >
               <div className="flex h-16 items-center justify-between gap-4 px-4 sm:h-17 sm:px-5">
-            <Link to="/" className="group shrink-0" aria-label={`${BUSINESS.name} — home`}>
+ <Link to="/" className="group shrink-0" aria-label={`${BUSINESS.name} home`}>
               <img
                 src="/brand/logo.svg"
                 alt={`${BUSINESS.name} logo`}

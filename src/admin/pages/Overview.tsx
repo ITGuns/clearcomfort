@@ -62,7 +62,7 @@ export default function Overview() {
   const openValue = openOpps.reduce((sum, o) => sum + o.value, 0)
   const wonValue = opportunities.filter((o) => o.stage === 'won').reduce((sum, o) => sum + o.value, 0)
   const decided = won + lost
-  const conversion = decided === 0 ? '—' : `${Math.round((won / decided) * 100)}%`
+ const conversion = decided === 0? ' ': `${Math.round((won / decided) * 100)}%`
 
   /* ---------- Leads by day, last 14 days ---------- */
   const days = Array.from({ length: 14 }, (_, i) => {
@@ -130,7 +130,7 @@ export default function Overview() {
       key: 'form-abandonment',
       icon: FileWarning,
       claim: 'Forms are being abandoned',
-      detail: `Only ${Math.round((formCompleted / formStarted) * 100)}% of started forms were completed on this device (${formCompleted} of ${formStarted}) — consider shortening the form.`,
+ detail: `Only ${Math.round((formCompleted / formStarted) * 100)}% of started forms were completed on this device (${formCompleted} of ${formStarted}) consider shortening the form.`,
       to: '/admin/analytics',
       linkLabel: 'See analytics',
     })
@@ -146,7 +146,7 @@ export default function Overview() {
     <>
       <PageHeader
         title="Overview"
-        description="A live snapshot of leads, appointments, and open work — every number below is derived from the data currently stored in this dashboard."
+ description="A live snapshot of leads, appointments, and open work every number below is derived from the data currently stored in this dashboard."
       />
 
       {/* KPI grid */}
@@ -163,8 +163,8 @@ export default function Overview() {
           tone="brand"
         />
         {/* The count is won LEADS; the money is won OPPORTUNITIES, and nothing
-            keeps the two in step — marking a lead won never opens an
-            opportunity. Reading "Won 5 — $0 in won work" as five worthless jobs
+ keeps the two in step marking a lead won never opens an
+ opportunity. Reading "Won 5 $0 in won work" as five worthless jobs
             would be wrong, so the hint names where its figure comes from and
             stays silent when there is nothing to report. */}
         <KpiCard
@@ -187,7 +187,7 @@ export default function Overview() {
       {/* Chart + recommendations */}
       <div className="mt-6 grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
-          <h2 className="font-display text-sm font-extrabold text-brand-950">Leads — last 14 days</h2>
+ <h2 className="font-display text-sm font-extrabold text-brand-950">Leads last 14 days</h2>
           <p className="mt-0.5 text-xs text-slate-400">New leads by the day they were created.</p>
           <div className="mt-4">
             <LineChart series={[{ name: 'Leads', values: leadCounts }]} labels={labels} ariaLabel="New leads per day over the last 14 days" />

@@ -65,7 +65,7 @@ export default function Home() {
     const el = galleryRef.current
     if (!el || prefersReducedMotion()) return
 
-    const SPEED = 26 // px per second — slow enough to read, fast enough to notice
+ const SPEED = 26 // px per second slow enough to read, fast enough to notice
     let frame = 0
     let last = 0
 
@@ -149,7 +149,7 @@ export default function Home() {
                 />
                 <img
                   src="/brand/logo-mark.png"
-                  alt="The Clear Comfort emblem — a faucet, a flame, and a snowflake in a circle."
+ alt="The Clear Comfort emblem a faucet, a flame, and a snowflake in a circle."
                   loading="lazy"
                   decoding="async"
                   className="absolute bottom-6 left-2 size-20 rounded-2xl bg-white p-2.5 shadow-lift sm:left-4 sm:size-24 motion-safe:animate-float-slow"
@@ -170,7 +170,7 @@ export default function Home() {
                   We are a family-owned and locally operated plumbing and HVAC company serving a wide variety of repair
                   and installation needs throughout Holly Springs, NC; Fuquay-Varina, NC; Apex, NC; and the surrounding
                   areas. Our team is standing by to serve homes and businesses in the Triangle with prompt, skilled, and
-                  highly competent workmanship — whether that’s eliminating clogs, identifying and repairing leaks,
+ highly competent workmanship whether that’s eliminating clogs, identifying and repairing leaks,
                   handling water heater replacements, or keeping your space at a comfortable temperature all year long.
                 </p>
                 <div className="mt-7">

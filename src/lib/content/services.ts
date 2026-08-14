@@ -52,7 +52,7 @@ export const SERVICES: ServiceContent[] = [
       },
     ],
     process: [
-      { title: 'Reach out', description: 'Call, text, or send the form — tell us what your system is doing.' },
+ { title: 'Reach out', description: 'Call, text, or send the form tell us what your system is doing.' },
       { title: 'Diagnose & estimate', description: 'A technician inspects the system, explains the issue, and gives you a cost estimate.' },
       { title: 'Repair or install', description: 'We complete the work with quality parts and careful workmanship.' },
       { title: 'Walkthrough & cleanup', description: 'We answer your questions, show you the work, and clean up before we leave.' },
@@ -99,7 +99,7 @@ export const SERVICES: ServiceContent[] = [
       },
     ],
     process: [
-      { title: 'Tell us the symptoms', description: 'Strange noise, weak airflow, no cooling — every detail helps us arrive prepared.' },
+ { title: 'Tell us the symptoms', description: 'Strange noise, weak airflow, no cooling every detail helps us arrive prepared.' },
       { title: 'On-site diagnosis', description: 'We find the root cause and walk you through your options and costs.' },
       { title: 'Repair done right', description: 'Quality parts, careful work, and a system tested before we call it done.' },
     ],
@@ -136,7 +136,7 @@ export const SERVICES: ServiceContent[] = [
       },
     ],
     process: [
-      { title: 'Describe the problem', description: 'Leak, clog, fixture, or remodel — tell us what you need.' },
+ { title: 'Describe the problem', description: 'Leak, clog, fixture, or remodel tell us what you need.' },
       { title: 'Estimate up front', description: 'We assess the job and give you a clear cost estimate before work begins.' },
       { title: 'Fix and verify', description: 'We complete the repair or installation and test everything before we leave.' },
     ],
@@ -144,17 +144,17 @@ export const SERVICES: ServiceContent[] = [
     ctaLabel: 'Request Plumbing Service',
     metaTitle: 'Plumbing Services for Holly Springs, Apex & Fuquay-Varina, NC | Clear Comfort',
     metaDescription:
-      'Family-owned plumbing repair, installation and maintenance across the Triangle — toilets, sinks, disposals, water heaters and more. Call (919) 616-4625.',
+ 'Family-owned plumbing repair, installation and maintenance across the Triangle toilets, sinks, disposals, water heaters and more. Call (919) 616-4625.',
   },
   {
     slug: 'plumbing-repair',
     name: 'Plumbing Repair',
     navLabel: 'Plumbing Repair',
     category: 'Plumbing',
-    shortDescription: 'Leaks, clogs, toilets, water heaters — fixed right.',
+ shortDescription: 'Leaks, clogs, toilets, water heaters fixed right.',
     heroTitle: 'Plumbing Repairs',
     heroSubtitle:
-      'You never know when the next plumbing problem will happen — and these problems can become emergencies very quickly.',
+ 'You never know when the next plumbing problem will happen and these problems can become emergencies very quickly.',
     intro: [
       'That’s why it’s important to stay prepared with the name of a trusted and experienced plumber in your community. In Holly Springs, NC; Apex, NC; Fuquay-Varina, NC; and the entire Triangle area, that name is Clear Comfort Plumbing, Heating & Cooling.',
       'We can help with the big, messy problems like a toilet overflow or trickier issues like an underperforming water heater or an unidentified leak. Our professional plumbers can meet all your plumbing repair and service needs quickly and efficiently, without trying to sell you something you don’t need.',
@@ -178,16 +178,16 @@ export const SERVICES: ServiceContent[] = [
           'Plumbing issues can range from minor inconveniences to major disasters. If you leave them unaddressed, they can cause potentially significant damage to your home. While it might be tempting to tackle these issues on your own, working with our professionals is the best way to ensure the job is done correctly.',
         ],
         bullets: [
-          'Experience — our plumbing repair professionals have the training and certification required to handle a wide range of plumbing issues, and can detect potential problems before they escalate.',
-          'Equipment — our team comes equipped with the right tools to handle any plumbing repair, from simple leaks to complex pipe replacements.',
-          'Safety — plumbing repairs can involve hazards such as exposure to harmful substances, electrical risks, and potential flooding. Our team is trained to handle these risks safely.',
-          'Long-term solutions — DIY fixes often provide temporary solutions that can lead to recurring problems. Professional repairs address the root cause of the issue.',
-          'Save time & money — professional repair reduces the number of visits you’ll need and keeps your system functioning optimally for years to come.',
+ 'Experience our plumbing repair professionals have the training and certification required to handle a wide range of plumbing issues, and can detect potential problems before they escalate.',
+ 'Equipment our team comes equipped with the right tools to handle any plumbing repair, from simple leaks to complex pipe replacements.',
+ 'Safety plumbing repairs can involve hazards such as exposure to harmful substances, electrical risks, and potential flooding. Our team is trained to handle these risks safely.',
+ 'Long-term solutions DIY fixes often provide temporary solutions that can lead to recurring problems. Professional repairs address the root cause of the issue.',
+ 'Save time & money professional repair reduces the number of visits you’ll need and keeps your system functioning optimally for years to come.',
         ],
       },
     ],
     process: [
-      { title: 'Call or send the form', description: 'Describe the problem — we’ll give you a cost estimate and set you up for service.' },
+ { title: 'Call or send the form', description: 'Describe the problem we’ll give you a cost estimate and set you up for service.' },
       { title: 'Diagnose the root cause', description: 'We identify the real issue, not just the symptom.' },
       { title: 'Lasting repair', description: 'High-quality materials and proper tools for safe, long-term solutions.' },
     ],
@@ -215,13 +215,13 @@ export const SERVICES: ServiceContent[] = [
       lead:
         'Like any appliance, your water heater can show signs of wear and tear. Ignoring these warning signals could lead to more significant issues or even a complete failure:',
       items: [
-        'Insufficient hot water — showers run cold too quickly, or there isn’t enough hot water for your household',
-        'Fluctuating water temperatures — water randomly alternates between hot and cold during use',
-        'Low water pressure — sediment build-up inside the tank or pipes restricting flow',
-        'Unusual noises — rumbling, popping, or banging sounds from hardened sediment',
-        'Rusty or discolored water — possible corrosion inside the tank or pipes',
-        'Water leaks around the unit — even a small leak can indicate a serious issue',
-        'High energy bills — a struggling heater uses more energy than it should',
+ 'Insufficient hot water showers run cold too quickly, or there isn’t enough hot water for your household',
+ 'Fluctuating water temperatures water randomly alternates between hot and cold during use',
+ 'Low water pressure sediment build-up inside the tank or pipes restricting flow',
+ 'Unusual noises rumbling, popping, or banging sounds from hardened sediment',
+ 'Rusty or discolored water possible corrosion inside the tank or pipes',
+ 'Water leaks around the unit even a small leak can indicate a serious issue',
+ 'High energy bills a struggling heater uses more energy than it should',
       ],
     },
     sections: [
@@ -234,14 +234,14 @@ export const SERVICES: ServiceContent[] = [
     ],
     process: [
       { title: 'Call as soon as you notice trouble', description: 'Early attention prevents water damage and bigger repairs.' },
-      { title: 'Modern diagnostics', description: 'We pinpoint the failing component — element, thermostat, valve, or sediment.' },
+ { title: 'Modern diagnostics', description: 'We pinpoint the failing component element, thermostat, valve, or sediment.' },
       { title: 'Repair or honest advice', description: 'If a replacement makes more sense than a repair, we’ll tell you straight.' },
     ],
     faqIds: ['water-heater-repair-or-replace', 'water-heater-leaking'],
     ctaLabel: 'Schedule Water Heater Repair',
     metaTitle: 'Water Heater Repair for Holly Springs, Apex & Fuquay-Varina, NC | Clear Comfort',
     metaDescription:
-      'Affordable water heater repair — pilot lights, heating elements, valves, anode rods and more — across the Triangle. Call or text (919) 616-4625.',
+ 'Affordable water heater repair pilot lights, heating elements, valves, anode rods and more across the Triangle. Call or text (919) 616-4625.',
   },
   {
     slug: 'water-filtration-services',
@@ -259,11 +259,11 @@ export const SERVICES: ServiceContent[] = [
     problems: {
       title: 'Benefits of Our Water Filtration Systems',
       items: [
-        'Healthier water — removal of harmful contaminants ensures your water is safe to drink and use',
-        'Cost savings — save money on bottled water and reduce wear and tear on plumbing and appliances',
-        'Environmental benefits — reduce plastic waste by eliminating the need for bottled water',
-        'Improved taste and odor — enjoy fresh, clean water with every sip',
-        'Peace of mind — know that your family is drinking and using safe water every day',
+ 'Healthier water removal of harmful contaminants ensures your water is safe to drink and use',
+ 'Cost savings save money on bottled water and reduce wear and tear on plumbing and appliances',
+ 'Environmental benefits reduce plastic waste by eliminating the need for bottled water',
+ 'Improved taste and odor enjoy fresh, clean water with every sip',
+ 'Peace of mind know that your family is drinking and using safe water every day',
       ],
     },
     sections: [
@@ -288,7 +288,7 @@ export const SERVICES: ServiceContent[] = [
           {
             title: 'UV Water Purifiers',
             description:
-              'Use ultraviolet light to kill bacteria, viruses and other microorganisms — a chemical-free method of disinfection and a must for well water. Effective elimination of harmful pathogens without altering the taste or smell of your water.',
+ 'Use ultraviolet light to kill bacteria, viruses and other microorganisms a chemical-free method of disinfection and a must for well water. Effective elimination of harmful pathogens without altering the taste or smell of your water.',
           },
         ],
       },
@@ -301,7 +301,7 @@ export const SERVICES: ServiceContent[] = [
     ],
     process: [
       { title: 'Water assessment', description: 'We evaluate your water and your household’s needs.' },
-      { title: 'Tailored recommendation', description: 'The right system for your situation — never an upsell.' },
+ { title: 'Tailored recommendation', description: 'The right system for your situation never an upsell.' },
       { title: 'Professional installation', description: 'Installed cleanly and tested thoroughly.' },
       { title: 'Ongoing maintenance', description: 'Filter changes and check-ups to keep performance at its best.' },
     ],
@@ -322,7 +322,7 @@ export const SERVICES: ServiceContent[] = [
       'Keeping residential and commercial clients throughout the Triangle area safe and healthy with efficient, competent backflow testing.',
     intro: [
       'Clear Comfort Plumbing, Heating & Cooling offers convenient backflow testing services through our sister company, Cary Backflow. We would be happy to help keep any residential or commercial client throughout the Triangle area safe and healthy.',
-      'Even if you’re unfamiliar with the practice of backflow testing, it’s never too late to get informed. Backflow testing checks the appliance connecting drinking water to non-potable water in order to ensure the connector is maintaining separation. It’s important to have this done for your residential or commercial property at least once a year — otherwise, you risk the water in your drinking supply becoming contaminated as a result of a broken part or corrosion.',
+ 'Even if you’re unfamiliar with the practice of backflow testing, it’s never too late to get informed. Backflow testing checks the appliance connecting drinking water to non-potable water in order to ensure the connector is maintaining separation. It’s important to have this done for your residential or commercial property at least once a year otherwise, you risk the water in your drinking supply becoming contaminated as a result of a broken part or corrosion.',
     ],
     sections: [
       {
@@ -352,7 +352,7 @@ export const SERVICES: ServiceContent[] = [
     shortDescription: 'Encapsulation, moisture barriers, dehumidifiers and ductwork.',
     heroTitle: 'Crawl Space Encapsulation',
     heroSubtitle:
-      'Seal off your home’s crawl space from external elements — prevent mold growth, reduce energy costs and improve indoor air quality.',
+ 'Seal off your home’s crawl space from external elements prevent mold growth, reduce energy costs and improve indoor air quality.',
     intro: [
       'Crawl space encapsulation seals off your home’s crawl space from external elements. This service includes the installation of a heavy-duty vapor barrier along the floors and walls, effectively blocking moisture, pests and external air.',
       'At Clear Comfort Plumbing, Heating & Cooling, we are dedicated to providing top-notch home improvement services right here in Wake County, NC. We are not just a service provider; we are your neighbors, deeply invested in maintaining the health and comfort of our community’s homes.',
@@ -379,7 +379,7 @@ export const SERVICES: ServiceContent[] = [
     ],
     process: [
       { title: 'Crawl space assessment', description: 'We inspect moisture, air quality, insulation and ductwork.' },
-      { title: 'Tailored plan', description: 'Solutions matched to your home’s specific needs — never one-size-fits-all.' },
+ { title: 'Tailored plan', description: 'Solutions matched to your home’s specific needs never one-size-fits-all.' },
       { title: 'Careful installation', description: 'Vapor barriers, dehumidifiers, or new ductwork installed with precision.' },
     ],
     faqIds: ['crawl-space-encapsulation', 'areas-served'],

@@ -69,7 +69,7 @@ export const FAQS: Faq[] = [
     category: 'Water Filtration',
     question: 'What water filtration options do you offer?',
     answer:
-      'We offer a range of water filtration systems to meet your needs, including whole-house water filtration systems, under-sink water filters, reverse osmosis systems, and UV water purifiers — a must for well water. Our team will work with you to assess your needs and recommend the best filtration system for your home or business.',
+ 'We offer a range of water filtration systems to meet your needs, including whole-house water filtration systems, under-sink water filters, reverse osmosis systems, and UV water purifiers a must for well water. Our team will work with you to assess your needs and recommend the best filtration system for your home or business.',
   },
   {
     id: 'crawl-space-encapsulation',

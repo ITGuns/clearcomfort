@@ -40,7 +40,7 @@ export function ServiceAreasSection() {
               tone="light"
               eyebrow="Proudly local"
               title="Serving the Triangle, from our home in Holly Springs"
-              lead="We’re a family business rooted in Southern Wake County. Rely on our professionals for assistance throughout the Triangle area — we’ve served countless commercial and residential clients throughout the years, and we’re always happy to meet a new one."
+ lead="We’re a family business rooted in Southern Wake County. Rely on our professionals for assistance throughout the Triangle area we’ve served countless commercial and residential clients throughout the years, and we’re always happy to meet a new one."
             />
             <Reveal delay={100} className="mt-8">
               <p className="text-eyebrow mb-3 text-sky-300">Primary service areas</p>
@@ -105,7 +105,7 @@ export function ServiceAreasSection() {
             <div className="overflow-hidden rounded-3xl border border-brand-700/80 bg-brand-950 shadow-lift">
               {/*
                 Google's keyless embed renders EITHER a red marker (coordinate
-                query) OR a dashed area boundary (place/ZIP query) — never both,
+ query) OR a dashed area boundary (place/ZIP query) never both,
                 and the ZIP variant also shows an unhelpful "No reviews" card.
                 So the marker comes from Google and the dashed service ring is
                 drawn here on top.
@@ -114,7 +114,7 @@ export function ServiceAreasSection() {
                 panned map, so freezing it keeps the drawing honest. The overlay
                 link below opens the fully interactive map on Google instead.
 
-                Note also the width/height ATTRIBUTES — Google sizes its canvas
+ Note also the width/height ATTRIBUTES Google sizes its canvas
                 from those, not from CSS, and renders a corner tile without them.
               */}
               <div className="relative">
@@ -130,18 +130,18 @@ export function ServiceAreasSection() {
 
                 {/* Google's place card for the ZIP reads "No reviews", which a
                     visitor would misread as a verdict on the business. Covered with
-                    our own label. Deliberately top-left only — Google's logo and
+ our own label. Deliberately top-left only Google's logo and
                     map attribution along the bottom stay visible, as required. */}
                 <div className="pointer-events-none absolute top-0 left-0 w-[17rem] max-w-[70%] p-2.5">
                   <span className="flex min-h-[3.25rem] items-center gap-2 rounded-xl bg-brand-950/95 px-3.5 py-2.5 text-xs font-bold text-white shadow-lift">
                     <MapPin className="size-4 shrink-0 text-flame-400" aria-hidden="true" />
-                    Holly Springs, NC — our home base
+ Holly Springs, NC our home base
                   </span>
                 </div>
 
                 {/* Marker for the town the boundary encloses. Google supplies the
                     dashed outline but no pin for a place query, so the pin is drawn
-                    here — safe because the map is frozen and cannot be panned. */}
+ here safe because the map is frozen and cannot be panned. */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   {/* The icon's point is at its bottom edge, so shift up by half its
                       height (40px ÷ 2) to land the tip exactly on the map centre. */}

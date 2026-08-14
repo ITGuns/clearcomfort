@@ -26,7 +26,7 @@ function readToken(): string | null {
   try {
     return sessionStorage.getItem(TOKEN_KEY)
   } catch {
-    return null // private mode, storage disabled — chat still works, just not resumable
+ return null // private mode, storage disabled chat still works, just not resumable
   }
 }
 

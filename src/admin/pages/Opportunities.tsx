@@ -69,7 +69,7 @@ export default function Opportunities() {
   const lostCount = opportunities.filter((o) => o.stage === 'lost').length
   const wonValue = wonOpps.reduce((sum, o) => sum + o.value, 0)
   const decided = wonOpps.length + lostCount
-  const winRate = decided === 0 ? '—' : `${Math.round((wonOpps.length / decided) * 100)}%`
+ const winRate = decided === 0? ' ': `${Math.round((wonOpps.length / decided) * 100)}%`
 
   /** Every opportunity hangs off a lead, so both collections drive the zero-data path. */
   const noOpportunities = opportunities.length === 0
@@ -124,14 +124,14 @@ export default function Opportunities() {
     <>
       <PageHeader
         title="Opportunities"
-        description="Sales pipeline — track every estimate from first contact to won or lost."
+ description="Sales pipeline track every estimate from first contact to won or lost."
         actions={
           // Disabled buttons swallow hover, so the tooltip lives on the wrapper.
-          <span title={noLeads ? 'Add a lead first — every opportunity is attached to one.' : undefined}>
+ <span title={noLeads? 'Add a lead first every opportunity is attached to one.': undefined}>
             <Button
               size="sm"
               disabled={noLeads}
-              aria-label={noLeads ? 'Add opportunity — unavailable until there is a lead to attach it to' : undefined}
+ aria-label={noLeads? 'Add opportunity unavailable until there is a lead to attach it to': undefined}
               onClick={() => {
                 setAddDraft(EMPTY_ADD)
                 setAdding(true)
@@ -151,7 +151,7 @@ export default function Opportunities() {
             title="No opportunities yet"
             hint={
               noLeads
-                ? 'An opportunity is an estimate attached to a lead, and there are no leads yet. Submit the quote form on the public site, or use “Add lead” on the Leads page — then come back and use “Add opportunity”.'
+? 'An opportunity is an estimate attached to a lead, and there are no leads yet. Submit the quote form on the public site, or use “Add lead” on the Leads page then come back and use “Add opportunity”.'
                 : 'Opportunities track an estimate from first contact to won or lost. Use “Add opportunity” above to start one from a lead you already have.'
             }
           />
@@ -305,7 +305,7 @@ export default function Opportunities() {
               label="Lead"
               required
               placeholder="Select a lead…"
-              options={leads.map((l) => ({ value: l.id, label: `${l.name} — ${l.service}` }))}
+ options={leads.map((l) => ({ value: l.id, label: `${l.name} ${l.service}` }))}
               value={addDraft.leadId}
               onChange={(e) => {
                 const leadId = e.target.value

@@ -78,7 +78,7 @@ function slugify(value: string): string {
 }
 
 function formatDate(iso: string | null): string {
-  if (!iso) return '—'
+ if (!iso) return ' '
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
@@ -143,7 +143,7 @@ export default function ContentAdmin() {
       publishedAt: edit.status === 'published' && !edit.publishedAt ? new Date().toISOString() : edit.publishedAt,
     })
     setEdit(null)
-    toast('Saved to the local content registry — connect a CMS to push changes to the live site.', 'info')
+ toast('Saved to the local content registry connect a CMS to push changes to the live site.', 'info')
   }
 
   function createItem() {
@@ -164,7 +164,7 @@ export default function ContentAdmin() {
     setNewType('blog')
     setNewSlug('')
     setSlugTouched(false)
-    toast('Draft created in the local content registry — open Edit to fill in SEO metadata.')
+ toast('Draft created in the local content registry open Edit to fill in SEO metadata.')
   }
 
   const metaLen = edit ? edit.metaDescription.length : 0
@@ -227,7 +227,7 @@ export default function ContentAdmin() {
       {registryEmpty ? (
         <EmptyState
           title="No content entries tracked yet"
-          hint="This registry tracks workflow status and SEO metadata for the site's articles, FAQs, service pages, testimonials, and promos — the live article copy itself lives in src/lib/content/posts.ts and is unaffected. Use “New content” above to add a tracked entry."
+ hint="This registry tracks workflow status and SEO metadata for the site's articles, FAQs, service pages, testimonials, and promos the live article copy itself lives in src/lib/content/posts.ts and is unaffected. Use “New content” above to add a tracked entry."
         />
       ) : filtered.length === 0 ? (
         <EmptyState title="No content matches these filters" hint="Try a different type or status, or create new content." />
@@ -325,7 +325,7 @@ export default function ContentAdmin() {
             <Input
               label="Slug"
               required
-              hint="Lowercase, hyphenated — used in the page URL."
+ hint="Lowercase, hyphenated used in the page URL."
               value={edit.slug}
               onChange={(e) => setEdit({ ...edit, slug: e.target.value })}
             />
@@ -338,8 +338,8 @@ export default function ContentAdmin() {
               label="Meta description"
               value={edit.metaDescription}
               onChange={(e) => setEdit({ ...edit, metaDescription: e.target.value })}
-              hint={`${metaLen}/160 characters — aim for 160 or fewer.`}
-              error={metaLen > 160 ? `${metaLen}/160 characters — trim to 160 or fewer for search snippets.` : undefined}
+ hint={`${metaLen}/160 characters aim for 160 or fewer.`}
+ error={metaLen > 160? `${metaLen}/160 characters trim to 160 or fewer for search snippets.`: undefined}
             />
             <Select
               label="Status"
@@ -397,7 +397,7 @@ export default function ContentAdmin() {
           <Input
             label="Slug"
             required
-            hint="Auto-suggested from the title — lowercase, hyphenated."
+ hint="Auto-suggested from the title lowercase, hyphenated."
             value={newSlug}
             onChange={(e) => {
               setNewSlug(e.target.value)

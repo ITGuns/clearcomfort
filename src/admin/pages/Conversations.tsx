@@ -134,9 +134,9 @@ export default function Conversations() {
     // and shows the reply. The other channels are not wired to any provider, so
     // saying "sent" for them would be a lie.
     if (selected.channel === 'chat') {
-      toast('Reply sent — it appears in their chat window if they still have the site open.', 'success')
+ toast('Reply sent it appears in their chat window if they still have the site open.', 'success')
     } else {
-      toast(`Reply saved to the thread. Nothing was sent — ${selected.channel} has no provider connected.`, 'info')
+ toast(`Reply saved to the thread. Nothing was sent ${selected.channel} has no provider connected.`, 'info')
     }
   }
 
@@ -152,7 +152,7 @@ export default function Conversations() {
     <>
       <PageHeader
         title="Conversations"
-        description={`Unified inbox across chat, SMS, email, and phone. ${isEmpty ? '' : `${openCount} open. `}Website chat is live two-way — replies reach the visitor while they have the site open. SMS and email have no provider connected, so replies there are only saved.`}
+ description={`Unified inbox across chat, SMS, email, and phone. ${isEmpty? '': `${openCount} open. `}Website chat is live two-way replies reach the visitor while they have the site open. SMS and email have no provider connected, so replies there are only saved.`}
       />
 
       <div className={`grid items-start gap-4 ${isEmpty ? '' : 'lg:grid-cols-[320px_1fr]'}`}>
@@ -163,7 +163,7 @@ export default function Conversations() {
             <>
               <EmptyState
                 title="No conversations yet"
-                hint="A thread appears the moment a visitor sends their first message to the Comfort Assistant — the bubble in the bottom-right corner of the public site."
+ hint="A thread appears the moment a visitor sends their first message to the Comfort Assistant the bubble in the bottom-right corner of the public site."
               />
               <p className="mx-auto mt-3 max-w-md text-center text-xs leading-relaxed text-slate-500">
                 You can reply here and the visitor sees it in their chat window, so you can step in while they are
@@ -233,7 +233,7 @@ export default function Conversations() {
                               </span>
                               <span className="mt-0.5 block truncate text-xs text-slate-500">
                                 <span className="font-semibold text-slate-600">{leadName(c.leadId)}</span>
-                                {last ? ` — ${last.text}` : ''}
+ {last? ` ${last.text}`: ''}
                               </span>
                               <span className="mt-1.5 flex items-center gap-1.5">
                                 <Badge tone={c.status === 'open' ? 'green' : 'slate'}>{c.status === 'open' ? 'Open' : 'Closed'}</Badge>
@@ -316,10 +316,10 @@ export default function Conversations() {
                   disabled={selected.status === 'closed'}
                   hint={
                     selected.status === 'closed'
-                      ? 'This conversation is closed — reopen it to reply.'
+? 'This conversation is closed reopen it to reply.'
                       : selected.channel === 'chat'
                         ? 'Appears in their chat window within a few seconds, while they have the site open.'
-                        : `Saved to the thread only — ${selected.channel} has no provider connected, so nothing is sent.`
+: `Saved to the thread only ${selected.channel} has no provider connected, so nothing is sent.`
                   }
                 />
                 <div className="mt-3 flex justify-end">

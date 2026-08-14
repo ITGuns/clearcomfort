@@ -123,7 +123,7 @@ export function mailtoFallback(lead: Lead): string {
   ]
     .filter(Boolean)
     .join('\n')
-  return `mailto:${BUSINESS.email}?subject=${encodeURIComponent(`${lead.service} request — ${lead.name}`)}&body=${encodeURIComponent(body)}`
+ return `mailto:${BUSINESS.email}?subject=${encodeURIComponent(`${lead.service} request ${lead.name}`)}&body=${encodeURIComponent(body)}`
 }
 
 /**

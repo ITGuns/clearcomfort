@@ -23,7 +23,7 @@ const TIME_OPTIONS = [
   'Weekday evenings',
   'Saturday',
   'As soon as possible',
-  'Flexible — any time',
+ 'Flexible any time',
 ]
 
 /**
@@ -88,7 +88,7 @@ export function LeadForm({ initialService = '', source = 'website_form', compact
   }
 
   const submit = async () => {
-    if (honeypot) return // bot — silently drop
+ if (honeypot) return // bot silently drop
     setSubmitting(true)
     const lead = createLead({
       name,
@@ -127,7 +127,7 @@ export function LeadForm({ initialService = '', source = 'website_form', compact
           <>
             <h3 className="font-display text-xl font-extrabold text-brand-900">Request sent!</h3>
             <p className="max-w-sm text-sm leading-relaxed text-slate-600">
-              Thanks, {name.split(' ')[0]} — we’ve received your <strong className="text-brand-800">{service}</strong>{' '}
+ Thanks, {name.split(' ')[0]} we’ve received your <strong className="text-brand-800">{service}</strong>{' '}
               request and will be in touch shortly. Need us sooner?
             </p>
           </>
@@ -136,7 +136,7 @@ export function LeadForm({ initialService = '', source = 'website_form', compact
             <h3 className="font-display text-xl font-extrabold text-brand-900">Please call or text us</h3>
             <p className="max-w-sm text-sm leading-relaxed text-slate-600">
               Thanks, {name.split(' ')[0]}. We couldn’t submit your <strong className="text-brand-800">{service}</strong>{' '}
-              request online just now, so it hasn’t reached our team — the fastest way to reach us is directly:
+ request online just now, so it hasn’t reached our team the fastest way to reach us is directly:
             </p>
           </>
         )}
@@ -224,7 +224,7 @@ export function LeadForm({ initialService = '', source = 'website_form', compact
           <div className="space-y-5">
             <Textarea
               label="What’s happening?"
-              hint="A sentence or two helps us arrive prepared — no need for technical detail."
+ hint="A sentence or two helps us arrive prepared no need for technical detail."
               placeholder="e.g. AC runs but blows warm air; started two days ago…"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -314,7 +314,7 @@ export function LeadForm({ initialService = '', source = 'website_form', compact
               placeholder="Choose a time that suits you"
               value={preferredTime}
               onChange={(e) => setPreferredTime(e.target.value)}
-              hint="We’ll confirm the exact time with you — this just tells us what works best."
+ hint="We’ll confirm the exact time with you this just tells us what works best."
             />
             <Textarea
               label="Anything else we should know? (optional)"

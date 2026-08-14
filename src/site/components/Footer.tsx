@@ -62,7 +62,7 @@ export function Footer() {
             <img src="/brand/logo-white.png" alt={`${BUSINESS.name} logo`} className="h-20 w-auto" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-brand-100/80">
               A locally owned and family-operated plumbing and HVAC company serving Holly Springs, Apex, Fuquay-Varina and
-              the entire Triangle area — the clear choice for protecting your home or business from the harsh extremes of
+ the entire Triangle area the clear choice for protecting your home or business from the harsh extremes of
               the North Carolina climate.
             </p>
             <a
