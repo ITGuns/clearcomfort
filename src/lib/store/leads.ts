@@ -16,6 +16,13 @@ export interface NewLeadInput {
   source: LeadSource
 }
 
+/**
+ * newId() falls back to a prefixed string when crypto.randomUUID is missing
+ * (very old browsers, non-secure contexts). Postgres would reject that as a
+ * uuid, so ids are only sent when they really are one.
+ */
+const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
+
 /** Outcome of trying to deliver a request to the business. */
 export type DeliveryResult =
   /** Delivered to the configured endpoint — the business will receive it. */
@@ -59,6 +66,12 @@ export async function deliverLead(lead: Lead): Promise<DeliveryResult> {
     // visitor INSERT a clean lead and nothing else (migration 0002).
     if (supabase) {
       const { error } = await supabase.from('leads').insert({
+        // Send our own id rather than letting Postgres mint one. anon has INSERT
+        // but no SELECT on leads (by design — nobody should be able to read
+        // customer records back out), so the generated id could never be read
+        // back, and the chat transcript that references this lead would point at
+        // an id that does not exist. Supplying it keeps the two joined.
+        ...(isUuid(lead.id) ? { id: lead.id } : {}),
         name: lead.name,
         email: lead.email,
         phone: lead.phone,
@@ -148,8 +161,23 @@ export function createLead(input: NewLeadInput): Lead {
   return lead
 }
 
-/** Saves a chat transcript alongside its lead. Same privacy rule as createLead. */
-export function attachConversation(lead: Lead, subject: string, messages: Conversation['messages']): Conversation {
+/**
+ * Saves a chat transcript alongside its lead, so staff can see what the
+ * customer actually described rather than just the resulting request.
+ *
+ * MUST be called after deliverLead() succeeds: the row is only accepted when
+ * the lead it references already exists (migration 0005), which is what stops
+ * this public-writable table from collecting free-floating rows.
+ *
+ * Writes straight through Supabase rather than db.upsert() — that path is the
+ * staff dashboard's cache, and on the public site it both fails RLS in a way
+ * nothing observes and keeps a customer's transcript in their own browser.
+ */
+export async function attachConversation(
+  lead: Lead,
+  subject: string,
+  messages: Conversation['messages'],
+): Promise<Conversation> {
   const conversation: Conversation = {
     id: newId('conv'),
     leadId: lead.id,
@@ -159,7 +187,22 @@ export function attachConversation(lead: Lead, subject: string, messages: Conver
     status: 'open',
     createdAt: new Date().toISOString(),
   }
-  if (ADMIN_ENABLED) db.upsert('conversations', conversation)
+
+  if (supabase && isUuid(lead.id)) {
+    const { error } = await supabase.from('conversations').insert({
+      ...(isUuid(conversation.id) ? { id: conversation.id } : {}),
+      lead_id: lead.id,
+      channel: 'chat',
+      subject,
+      messages,
+      status: 'open',
+    })
+    // A lost transcript must never break the visitor's request — the lead is
+    // already delivered by this point, which is the part that matters.
+    if (error) console.warn('Chat transcript was not saved:', error.message)
+  } else if (ADMIN_ENABLED) {
+    db.upsert('conversations', conversation)
+  }
   return conversation
 }
 

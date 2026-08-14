@@ -240,10 +240,16 @@ export function AssistantWidget() {
       from: m.from === 'customer' ? 'customer' : 'assistant',
       text: m.text,
     }))
-    attachConversation(lead, `Comfort assistant — ${draft.service}`, transcript)
     setCapture(null)
 
     const result = await deliverLead(lead)
+    // Order matters: the transcript references the lead, and is only accepted
+    // once that lead exists (migration 0005). Saving it first meant it pointed
+    // at nothing and was silently rejected, so the Conversations page stayed
+    // empty no matter how many people used the assistant.
+    if (result.status === 'delivered') {
+      await attachConversation(lead, `Comfort assistant — ${draft.service}`, transcript)
+    }
     track('chat_lead_created', { service: draft.service, delivery: result.status })
     const firstName = draft.name.split(' ')[0]
     say({
