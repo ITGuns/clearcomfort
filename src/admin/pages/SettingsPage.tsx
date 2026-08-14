@@ -28,10 +28,15 @@ function ProfileRow({ label, value }: { label: string; value: string }) {
 /**
  * Sign-in email, display name and password for the signed-in staff member.
  *
- * All three go through Supabase Auth against the real database. Changing the
- * email or password re-checks the current password first, so an unattended
- * signed-in machine can't be used to take the account over; the email change is
- * then confirmed by a link sent to the NEW address.
+ * All three go through the real database, and both the email and password
+ * change re-check the current password first — so an unattended signed-in
+ * machine can't be used to take the account over.
+ *
+ * Neither sends email. Confirmation links needed SMTP this project does not
+ * have, so they simply never arrived ("email rate limit exceeded") and the card
+ * looked broken. The email change is therefore instant, and the new address is
+ * typed twice to catch the typos a confirmation link would otherwise have
+ * caught. See supabase/migrations/0004_instant_email_change.sql.
  */
 function AccountSettings() {
   const auth = useAuth()
@@ -39,6 +44,7 @@ function AccountSettings() {
 
   const [name, setName] = useState<string | null>(null)
   const [email, setEmail] = useState('')
+  const [emailConfirm, setEmailConfirm] = useState('')
   const [emailPassword, setEmailPassword] = useState('')
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -59,23 +65,24 @@ function AccountSettings() {
   }
 
   async function saveEmail() {
+    const next = email.trim()
+    // No confirmation link protects against typos any more, so the address is
+    // asked for twice — the same job, done before the change instead of after.
+    if (next.toLowerCase() !== emailConfirm.trim().toLowerCase()) {
+      return setErrors({ emailConfirm: 'The two addresses do not match.' })
+    }
     setBusy('email')
-    const { error } = await changeEmail(email, emailPassword)
+    const { error } = await changeEmail(next, emailPassword)
     setBusy(null)
     if (error) {
       setErrors({ email: error })
       return toast(error, 'warning')
     }
     setErrors({})
-    const sentTo = email.trim()
     setEmail('')
+    setEmailConfirm('')
     setEmailPassword('')
-    // Deliberately plural and deliberately vague about the count: with secure
-    // email change on (Supabase's default) a link goes to the old address as
-    // well, and the change lands only after every one is opened. Saying "open
-    // that link" made a half-finished change look finished.
-    const alsoTo = profile ? ` and possibly to ${profile.email} too` : ''
-    toast(`Confirmation sent to ${sentTo}${alsoTo}. Your sign-in email changes only once every link is opened.`, 'info')
+    toast(`Sign-in email changed to ${next}. Use it from your next sign-in.`)
   }
 
   async function savePassword() {
@@ -136,12 +143,11 @@ function AccountSettings() {
           <h3 className="font-display text-sm font-extrabold text-brand-950">Sign-in email</h3>
         </div>
         <p className="text-xs leading-relaxed text-slate-500">
-          Currently <strong className="text-brand-800">{profile.email}</strong>. Nothing changes until you open the
-          confirmation link, so a typo can’t lock you out. Check both inboxes — confirming from this address may be
-          required too.
+          Currently <strong className="text-brand-800">{profile.email}</strong>. The change takes effect immediately —
+          no confirmation email — and the new address becomes your only sign-in, so type it carefully.
         </p>
         {/*
-          autoComplete is off on both fields on purpose. Marking them "email" and
+          autoComplete is off on these fields on purpose. Marking them "email" and
           "current-password" told the browser this was a sign-in form, so it
           filled in the saved address and password — which meant "New email"
           arrived pre-filled with the address you already have, and the password
@@ -159,6 +165,15 @@ function AccountSettings() {
           error={errors.email}
         />
         <Input
+          label="Confirm new email"
+          type="email"
+          autoComplete="off"
+          placeholder="you@example.com"
+          value={emailConfirm}
+          onChange={(e) => setEmailConfirm(e.target.value)}
+          error={errors.emailConfirm}
+        />
+        <Input
           label="Current password"
           type="password"
           autoComplete="off"
@@ -167,8 +182,13 @@ function AccountSettings() {
           onChange={(e) => setEmailPassword(e.target.value)}
         />
         <div className="mt-auto flex justify-end">
-          <Button size="sm" variant="outline" onClick={saveEmail} disabled={busy !== null || !email.trim() || !emailPassword}>
-            {busy === 'email' ? 'Sending…' : 'Change email'}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={saveEmail}
+            disabled={busy !== null || !email.trim() || !emailConfirm.trim() || !emailPassword}
+          >
+            {busy === 'email' ? 'Changing…' : 'Change email'}
           </Button>
         </div>
       </Card>

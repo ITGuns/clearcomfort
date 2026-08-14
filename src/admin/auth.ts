@@ -71,33 +71,33 @@ export async function changePassword(
 }
 
 /**
- * Starts a login-email change. Supabase emails a confirmation link, and the
- * address only changes once that link is opened — so the old address keeps
- * working until then, and a typo cannot lock anyone out.
+ * Changes the sign-in email immediately — no confirmation emails.
+ *
+ * Supabase's own flow emails confirmation links, which requires SMTP and URL
+ * configuration this project doesn't have, so those links either never arrived
+ * or pointed nowhere. Instead `change_sign_in_email` (a database function, see
+ * 0004_instant_email_change.sql) verifies the current password against the
+ * stored hash and rewrites the address in one step. The UI asks for the new
+ * address twice to catch typos, since no confirmation link will.
  */
 export async function changeEmail(newEmail: string, currentPassword: string): Promise<{ error: string | null }> {
   if (!supabase) return { error: 'Supabase is not configured for this build.' }
   const next = newEmail.trim()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) return { error: 'Enter a valid email address.' }
 
-  const { data } = await supabase.auth.getUser()
-  const email = data.user?.email
-  if (!email) return { error: 'You are not signed in.' }
-  if (next.toLowerCase() === email.toLowerCase()) return { error: 'That is already your sign-in email.' }
+  // The function returns null on success or a human-readable error message;
+  // all real checks (password, staff, duplicates) happen in the database.
+  const { data, error } = await supabase.rpc('change_sign_in_email', {
+    new_email: next,
+    current_password: currentPassword,
+  })
+  if (error) return { error: error.message }
+  if (data) return { error: data as string }
 
-  const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password: currentPassword })
-  if (reauthError) return { error: 'Your current password is not correct.' }
-
-  // Without an explicit redirect the confirmation link falls back to the
-  // project's Site URL, which is localhost until someone changes it — so the
-  // link would land nowhere. This address must also be listed under
-  // Authentication → URL Configuration → Redirect URLs, or Supabase ignores it
-  // and falls back anyway.
-  const { error } = await supabase.auth.updateUser(
-    { email: next },
-    { emailRedirectTo: `${window.location.origin}/admin` },
-  )
-  return { error: error?.message ?? null }
+  // The session token still carries the old email until it refreshes; force
+  // that now so the dashboard shows the new address immediately.
+  await supabase.auth.refreshSession()
+  return { error: null }
 }
 
 /** Updates the display name on the staff roster. */
