@@ -148,7 +148,16 @@ const RULES: Rule[] = [
   },
 ]
 
-function answerFor(input: string): { msg: ChatMsg; service?: string } {
+/**
+ * Returns null for `msg` when nothing matched and the visitor has already been
+ * told the assistant is limited. Saying it again on every unmatched line reads
+ * as a broken loop — and worse now that the thread is live: a staff member may
+ * already be typing, and the bot would be talking over them.
+ */
+function answerFor(
+  input: string,
+  alreadyApologised: boolean,
+): { msg: ChatMsg | null; service?: string; fallback?: boolean } {
   for (const rule of RULES) {
     if (rule.test.test(input)) {
       return { msg: { from: 'assistant', text: rule.reply, chips: rule.chips }, service: rule.service }
@@ -164,10 +173,12 @@ function answerFor(input: string): { msg: ChatMsg; service?: string } {
   if (faq) {
     return { msg: { from: 'assistant', text: faq.answer, chips: ['Request service', 'Something else'] } }
   }
+  if (alreadyApologised) return { msg: null, fallback: true }
   return {
+    fallback: true,
     msg: {
       from: 'assistant',
-      text: 'I want to make sure you get the right help — I’m a simple guide, so I may have missed that. I can connect you with the team, or try one of these:',
+      text: 'I want to make sure you get the right help — I’m a simple guide, so I may have missed that. Anything you type here goes to the team and they can reply in this chat. Meanwhile, try one of these:',
       chips: ['AC isn’t cooling', 'Plumbing leak', 'Water heater trouble', 'Request a callback'],
     },
   }
@@ -188,6 +199,8 @@ export function AssistantWidget() {
   const [token, setToken] = useState<string | null>(() => currentToken())
   const hydrated = useRef(false)
   const serverSeen = useRef(0)
+  /** The "I'm a simple guide" note is worth saying once per chat, never twice. */
+  const apologised = useRef(false)
   const logRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const launcherRef = useRef<HTMLButtonElement>(null)
@@ -426,8 +439,13 @@ export function AssistantWidget() {
       window.location.href = BUSINESS.phoneHref
       return
     }
-    const { msg, service } = answerFor(text)
+    const { msg, service, fallback } = answerFor(text, apologised.current)
     if (service) setLeadDraft((d) => ({ ...d, service }))
+    if (fallback) apologised.current = true
+    // Nothing matched and the visitor has already heard the limitation, so the
+    // assistant stays quiet rather than repeating itself. The message still
+    // reaches staff, who can answer it properly in this same chat.
+    if (!msg) return
     setTimeout(() => say(msg), 350)
   }
 
