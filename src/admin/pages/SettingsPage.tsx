@@ -128,8 +128,9 @@ function AccountSettings() {
           <h3 className="font-display text-sm font-extrabold text-brand-950">Sign-in email</h3>
         </div>
         <p className="text-xs leading-relaxed text-slate-500">
-          Currently <strong className="text-brand-800">{profile.email}</strong>. A confirmation link goes to the new
-          address and the change only lands once you open it — so a typo can’t lock you out.
+          Currently <strong className="text-brand-800">{profile.email}</strong>. Nothing changes until you open the
+          confirmation link, so a typo can’t lock you out. Check both inboxes — confirming from this address may be
+          required too.
         </p>
         {/*
           autoComplete is off on both fields on purpose. Marking them "email" and

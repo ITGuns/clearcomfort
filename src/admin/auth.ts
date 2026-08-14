@@ -88,7 +88,15 @@ export async function changeEmail(newEmail: string, currentPassword: string): Pr
   const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password: currentPassword })
   if (reauthError) return { error: 'Your current password is not correct.' }
 
-  const { error } = await supabase.auth.updateUser({ email: next })
+  // Without an explicit redirect the confirmation link falls back to the
+  // project's Site URL, which is localhost until someone changes it — so the
+  // link would land nowhere. This address must also be listed under
+  // Authentication → URL Configuration → Redirect URLs, or Supabase ignores it
+  // and falls back anyway.
+  const { error } = await supabase.auth.updateUser(
+    { email: next },
+    { emailRedirectTo: `${window.location.origin}/admin` },
+  )
   return { error: error?.message ?? null }
 }
 
