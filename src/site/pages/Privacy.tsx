@@ -117,6 +117,15 @@ export default function Privacy() {
               </p>
             </Section>
 
+            <Section title="Embedded map">
+              <p>
+                Our service-area page embeds a Google map so you can see the area we cover. When that map loads, your
+                browser contacts Google directly, and Google may receive your IP address and set its own cookies under
+                its terms — the same as visiting Google Maps. We do not receive any of that information, and the map is
+                not used to identify you.
+              </p>
+            </Section>
+
             <Section title="How long we keep it">
               <p>
                 We keep service request details for as long as we need them to serve you and to maintain ordinary

@@ -4,21 +4,22 @@ import { CITY_LINKS, EXTENDED_AREAS } from '@/lib/constants'
 import { CITY_IMAGES } from '@/lib/images'
 import { SectionHeading } from './SectionHeading'
 import { Reveal } from './Reveal'
-import { ImageReveal, Parallax } from './motion'
+import { ImageReveal } from './motion'
 
 /**
- * Stylized service-radius visualization (not a literal map) — Holly Springs
- * home base with surrounding Triangle communities placed roughly by direction.
+ * Real Google map of the service area.
+ *
+ * Uses Google's keyless embed endpoint, so it needs no API key and no billing
+ * account. To switch to the official Maps Embed API later (custom styling,
+ * drawn service-radius polygons), swap this for
+ * `https://www.google.com/maps/embed/v1/view?key=…` and add the key as
+ * VITE_GOOGLE_MAPS_KEY — everything else here stays the same.
+ *
+ * Centred on Holly Springs at a zoom that frames Durham through Fuquay-Varina,
+ * so a visitor can see at a glance whether they are inside the area.
  */
-const RING_CITIES: { name: string; slug?: string; x: number; y: number; primary?: boolean }[] = [
-  { name: 'Holly Springs', slug: 'holly-springs-nc', x: 50, y: 58, primary: true },
-  { name: 'Apex', slug: 'apex-nc', x: 40, y: 38, primary: true },
-  { name: 'Fuquay-Varina', slug: 'fuquay-varina-nc', x: 57, y: 80, primary: true },
-  { name: 'Cary', x: 55, y: 24 },
-  { name: 'Morrisville', x: 40, y: 14 },
-  { name: 'Raleigh', x: 76, y: 26 },
-  { name: 'Durham', x: 22, y: 8 },
-]
+const MAP_EMBED_SRC =
+  'https://maps.google.com/maps?q=Holly+Springs%2C+NC+27540&t=&z=11&ie=UTF8&iwloc=A&output=embed'
 
 export function ServiceAreasSection() {
   return (
@@ -93,56 +94,35 @@ export function ServiceAreasSection() {
             </Reveal>
           </div>
 
-          <Reveal delay={150} className="relative mx-auto w-full max-w-md">
-            <Parallax speed={0.1} className="relative aspect-square w-full">
-              {/* concentric radius rings */}
-              <div className="absolute inset-0 rounded-full border border-brand-700/60" />
-              <div className="absolute inset-[15%] rounded-full border border-brand-700/80" />
-              <div className="absolute inset-[30%] rounded-full border border-brand-600/80" />
-              <div className="absolute inset-[43%] rounded-full bg-sky-400/10" />
-              {/* slow rotating dashed rings */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-[6%] rounded-full border border-dashed border-sky-400/25 motion-safe:animate-spin"
-                style={{ animationDuration: '80s' }}
+          <Reveal delay={150} className="relative mx-auto w-full">
+            <div className="overflow-hidden rounded-3xl border border-brand-700/80 bg-brand-950 shadow-lift">
+              {/* Google's embed sizes its map canvas from the iframe's width/height
+                  ATTRIBUTES, not from CSS — without them the map renders as a small
+                  tile in the corner. The CSS below then stretches it responsively. */}
+              <iframe
+                src={MAP_EMBED_SRC}
+                title="Map of the Triangle area served by Clear Comfort Plumbing, Heating & Cooling"
+                width={800}
+                height={600}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="block h-[22rem] w-full border-0 sm:h-[26rem] lg:h-[30rem]"
               />
-              <div
-                aria-hidden="true"
-                className="absolute inset-[23%] rounded-full border border-dashed border-sky-300/15 motion-safe:animate-spin"
-                style={{ animationDuration: '130s', animationDirection: 'reverse' }}
-              />
-              {/* soft glow */}
-              <div className="absolute inset-[35%] rounded-full bg-sky-400/20 blur-2xl motion-safe:animate-float-slow" />
-              {RING_CITIES.map((c) => (
-                <div
-                  key={c.name}
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                  style={{ left: `${c.x}%`, top: `${c.y}%` }}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-brand-800 bg-brand-900/80 px-5 py-3.5">
+                <p className="inline-flex items-center gap-2 text-xs font-semibold text-brand-100/80">
+                  <MapPin className="size-3.5 text-flame-400" aria-hidden="true" />
+                  Based in Holly Springs · serving the Triangle
+                </p>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Holly+Springs,+North+Carolina"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-sky-300 underline-offset-4 transition-colors hover:text-white hover:underline"
                 >
-                  {c.primary ? (
-                    <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-display text-xs font-bold whitespace-nowrap text-brand-900 shadow-lift">
-                      <span className="relative flex size-2.5 items-center justify-center">
-                        <span
-                          aria-hidden="true"
-                          className="absolute size-2.5 rounded-full bg-flame-400 motion-safe:animate-[pulse-ring_2.8s_cubic-bezier(0.4,0,0.6,1)_infinite]"
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="absolute size-2.5 rounded-full bg-flame-400/70 motion-safe:animate-[pulse-ring_2.8s_cubic-bezier(0.4,0,0.6,1)_infinite]"
-                          style={{ animationDelay: '1.4s' }}
-                        />
-                        <span aria-hidden="true" className="relative size-2 rounded-full bg-flame-500" />
-                      </span>
-                      {c.name}
-                    </span>
-                  ) : (
-                    <span className="rounded-full border border-brand-700 bg-brand-800/80 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-brand-100/90">
-                      {c.name}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </Parallax>
+                  Open in Google Maps →
+                </a>
+              </div>
+            </div>
           </Reveal>
         </div>
       </div>
