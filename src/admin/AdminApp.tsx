@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { BUSINESS } from '@/lib/constants'
-import { sendPasswordReset, signIn, signOut, useAuth } from './auth'
+import { signIn, signOut, useAuth } from './auth'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { resetCache } from '@/lib/store/db'
 import { Button } from '@/components/ui/Button'
@@ -63,25 +63,23 @@ function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState('')
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
-    setNotice('')
     const { error: err } = await signIn(email, password)
     setBusy(false)
     if (err) setError(err)
   }
 
-  async function handleReset() {
-    if (!email.trim()) return setError('Enter your email address first, then choose “Forgot password”.')
-    setBusy(true)
-    const { error: err } = await sendPasswordReset(email)
-    setBusy(false)
-    if (err) setError(err)
-    else setNotice('If that address has an account, a reset link is on its way.')
-  }
+  // There is deliberately no "Forgot password" here. Password reset needs an
+  // email to arrive, and this project has no SMTP configured — Supabase's
+  // built-in sender refuses with "email rate limit exceeded". The link used to
+  // claim a reset was "on its way" and then nothing came, which is worse than
+  // not offering it. Reset the password from the Supabase dashboard
+  // (Authentication → Users) instead; it applies instantly and needs no email.
+  // If SMTP is ever configured, restore this along with sendPasswordReset()
+  // and a route that handles the recovery link (detectSessionInUrl is off).
 
   return (
     <AuthShell>
@@ -117,19 +115,10 @@ function Login() {
               setError('')
             }}
             error={error}
-            hint={notice || undefined}
           />
           <Button type="submit" variant="secondary" className="w-full" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </Button>
-          <button
-            type="button"
-            onClick={handleReset}
-            disabled={busy}
-            className="w-full text-center text-xs font-semibold text-slate-500 transition-colors hover:text-brand-700"
-          >
-            Forgot password?
-          </button>
         </form>
       )}
     </AuthShell>

@@ -109,6 +109,19 @@ export async function changeDisplayName(fullName: string): Promise<{ error: stri
   return { error: error?.message ?? null }
 }
 
+/**
+ * NOT WIRED TO ANY UI. Kept for the day SMTP exists.
+ *
+ * The sign-in page's "Forgot password" link was removed because this project
+ * has no mail sender — Supabase's built-in one refuses with "email rate limit
+ * exceeded" — so it promised a reset link that never arrived. Until SMTP is
+ * configured, reset passwords from the Supabase dashboard instead.
+ *
+ * Restoring it needs more than this call: `detectSessionInUrl` is false in
+ * src/lib/supabase.ts, so nothing currently handles the recovery link when the
+ * user clicks it, and a route would have to consume the token and offer a
+ * new-password form.
+ */
 export async function sendPasswordReset(email: string): Promise<{ error: string | null }> {
   if (!supabase) return { error: 'Supabase is not configured for this build.' }
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
