@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Mail, Phone, Plus, Tag, Trash2 } from 'lucide-react'
-import type { Lead, LeadSource, LeadStatus, ReviewRequest } from '@/lib/types'
+import type { Appointment, Conversation, Lead, LeadSource, LeadStatus, Opportunity, ReviewRequest } from '@/lib/types'
 import { db, newId, useCollection } from '@/lib/store/db'
 import { SERVICE_OPTIONS, TEAM } from '@/lib/constants'
 import { Card, DemoBadge, EmptyState, LeadStatusBadge, PageHeader, Table } from '../components'
@@ -62,6 +62,15 @@ const EMPTY_FORM = { name: '', phone: '', email: '', service: '', description: '
 
 export default function Leads() {
   const leads = useCollection<Lead>('leads')
+  /**
+   * Subscribed so the review de-dupe sees existing requests rather than an
+   * empty cache, and so the delete confirmation can name what else will go with
+   * the lead — every child table cascades.
+   */
+  const reviews = useCollection<ReviewRequest>('reviews')
+  const opportunities = useCollection<Opportunity>('opportunities')
+  const appointments = useCollection<Appointment>('appointments')
+  const conversations = useCollection<Conversation>('conversations')
   const toast = useToast()
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -133,22 +142,30 @@ export default function Leads() {
     if (next === lead.status) return
     patchLead(lead, { status: next }, `Status changed to ${STATUS_LABELS[next]}`)
     if (next === 'review_requested') {
-      // Create the matching record so the Reviews tracker actually sees it.
-      const existing = db.list<ReviewRequest>('reviews').find((r) => r.leadId === lead.id)
+      // `reviews` is read here for de-duping, but this page never subscribed to
+      // it — and db.list() returns only what is already cached, never fetching.
+      // Land on this page directly and the guard saw an empty list, so the same
+      // customer could be queued for a review over and over.
+      const existing = reviews.find((r) => r.leadId === lead.id)
       if (!existing) {
         db.upsert<ReviewRequest>('reviews', {
           id: newId('rev'),
           leadId: lead.id,
           customerName: lead.name,
           platform: 'google',
-          status: 'sent',
-          sentAt: new Date().toISOString(),
+          // NOT 'sent'. Nothing sends anything, and marking it sent made the
+          // Reviews page report a message went out — with a timestamp — that
+          // never did. It is a reminder to ask, so it starts un-asked.
+          status: 'not_requested',
+          sentAt: null,
           completedAt: null,
         })
       }
       toast(
-        'Status updated and a review request was added to the Reviews tracker — queued locally only; connect the SMS/email integration in Settings to actually send it.',
-        'warning',
+        existing
+          ? 'Status updated. This customer was already on the Reviews list.'
+          : 'Status updated and the customer was added to the Reviews list — ask them yourself from that page, nothing is sent automatically.',
+        'info',
       )
     } else {
       toast(`Status updated to ${STATUS_LABELS[next]}.`)
@@ -172,10 +189,25 @@ export default function Leads() {
   }
 
   function handleDelete(lead: Lead) {
-    if (!window.confirm(`Delete lead "${lead.name}"? This cannot be undone.`)) return
+    // Every child table declares `on delete cascade`, so this one click also
+    // destroys the deal, the appointments, the chat history and the review
+    // request. The old confirm said only "this cannot be undone", which gave no
+    // hint that a booked job or a customer conversation was about to go with it.
+    const attached = [
+      opportunities.filter((o) => o.leadId === lead.id).length && 'its pipeline deal',
+      appointments.filter((a) => a.leadId === lead.id).length && 'its appointments',
+      conversations.filter((c) => c.leadId === lead.id).length && 'its chat history',
+      reviews.filter((r) => r.leadId === lead.id).length && 'its review request',
+    ].filter(Boolean) as string[]
+
+    const warning = attached.length
+      ? `Delete "${lead.name}"?\n\nThis also permanently deletes ${attached.join(', ')}.\n\nThis cannot be undone, and it applies to every staff member.`
+      : `Delete "${lead.name}"?\n\nThis cannot be undone, and it applies to every staff member.`
+
+    if (!window.confirm(warning)) return
     db.remove('leads', lead.id)
     setSelectedId(null)
-    toast('Lead deleted.', 'info')
+    toast(attached.length ? `Lead deleted, along with ${attached.join(', ')}.` : 'Lead deleted.', 'info')
   }
 
   function openLead(id: string) {
@@ -187,7 +219,7 @@ export default function Leads() {
     <>
       <PageHeader
         title="Leads"
-        description="Every inquiry from the website, phone, chat assistant, and referrals — stored locally until a CRM backend is connected."
+        description="Every inquiry from the website, phone, chat assistant, and referrals — saved to the shared database and visible to all staff in real time."
         actions={
           <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}>
             <Plus className="size-4" aria-hidden="true" />

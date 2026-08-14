@@ -196,12 +196,12 @@ export default function Analytics() {
         <Card className="flex items-start gap-3 border-brand-200 bg-brand-50/50">
           <Info className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden="true" />
           <p className="text-sm leading-relaxed text-slate-600">
-            <span className="font-bold text-brand-950">Events are recorded in this browser only</span> (first-party demo
-            tracker). Connect GA4/Plausible in{' '}
-            <Link to="/admin/settings" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
-              Settings
-            </Link>{' '}
-            for production analytics.
+            {/* Unlike leads and conversations, analytics events genuinely are
+                per-browser — so this claim stays. What was untrue was pointing
+                at a Settings control for GA4/Plausible that does not exist. */}
+            <span className="font-bold text-brand-950">Events are recorded in this browser only</span> by a small
+            first-party tracker, so these figures cover this device and are cleared with its storage. They are not
+            site-wide totals, and no third-party analytics is connected.
           </p>
         </Card>
 

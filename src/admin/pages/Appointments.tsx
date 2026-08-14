@@ -60,7 +60,7 @@ export default function Appointments() {
     setStatus(appt, 'confirmed')
     toast(`Appointment for ${appt.customerName} confirmed.`)
     toast(
-      'Confirmation message queued locally — connect the SMS/email integration in Settings to actually send it.',
+      'Marked as confirmed. Nothing was sent to the customer — call or text them yourself.',
       'info',
     )
   }
@@ -97,7 +97,7 @@ export default function Appointments() {
     <>
       <PageHeader
         title="Appointments"
-        description="Booking requests logged here from website, phone, and chat enquiries — plus anything a connected calendar/booking integration adds. Confirm requests and keep the schedule current."
+        description="Booking requests logged here from website, phone, and chat enquiries. Confirming updates this schedule only — the customer is not notified."
         actions={
           <Button variant="secondary" size="sm" onClick={() => setModalOpen(true)}>
             <Plus className="size-4" aria-hidden="true" />
@@ -114,8 +114,8 @@ export default function Appointments() {
             title="No appointments yet"
             hint={
               hasLeads
-                ? 'Appointment records are created on this page — use “Log appointment” above to schedule one against an existing lead. Nothing arrives here on its own until a booking/calendar integration is connected in Settings.'
-                : 'Appointments are logged here manually against an existing lead, and there are no leads yet. Nothing arrives here on its own until a booking/calendar integration is connected in Settings.'
+                ? 'Appointment records are created on this page — use “Log appointment” above to schedule one against an existing lead. Nothing arrives here on its own.'
+                : 'Appointments are logged here manually against an existing lead, and there are no leads yet.'
             }
           />
           {!hasLeads && (
@@ -235,7 +235,7 @@ export default function Appointments() {
           </span>
           <p className="text-sm leading-relaxed text-slate-600">
             <span className="font-semibold text-slate-800">Calendar sync is an integration point</span> — booking requests
-            are collected here; two-way calendar sync (Google/Outlook) can be connected in Settings.
+            are collected here. There is no calendar sync — this schedule stands on its own.
           </p>
         </div>
       </Card>
@@ -301,7 +301,7 @@ export default function Appointments() {
             </div>
             <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-500">
               Logged appointments start as <span className="font-semibold">requested</span>. Confirm them from this page —
-              customer notifications require the SMS/email integration configured in Settings.
+              the customer is not notified — contact them yourself.
             </p>
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="ghost" size="sm" onClick={() => setModalOpen(false)}>

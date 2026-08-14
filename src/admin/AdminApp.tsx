@@ -17,7 +17,8 @@ import {
 import { BUSINESS } from '@/lib/constants'
 import { signIn, signOut, useAuth } from './auth'
 import { isSupabaseConfigured } from '@/lib/supabase'
-import { resetCache } from '@/lib/store/db'
+import { DB_ERROR_EVENT, resetCache } from '@/lib/store/db'
+import { useToast } from '@/components/ui/Toast'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import Overview from './pages/Overview'
@@ -146,6 +147,7 @@ function NotStaff({ email }: { email: string }) {
 
 export default function AdminApp() {
   const auth = useAuth()
+  const toast = useToast()
   const [mobileNav, setMobileNav] = useState(false)
 
   // Clear cached rows whenever the signed-in identity changes, so one user's
@@ -153,6 +155,21 @@ export default function AdminApp() {
   useEffect(() => {
     if (auth.status !== 'signed-in') resetCache()
   }, [auth.status])
+
+  /**
+   * Saves are optimistic, so a rejected write used to be invisible: the row
+   * appeared, the page said "saved", and the row then quietly disappeared on
+   * the next refetch. Surface it instead — a change that silently did not
+   * happen is the worst outcome for records staff are relying on.
+   */
+  useEffect(() => {
+    const onFail = (e: Event) => {
+      const detail = (e as CustomEvent<{ message?: string }>).detail
+      toast(`That change was not saved and has been undone. ${detail?.message ?? ''}`.trim(), 'warning')
+    }
+    window.addEventListener(DB_ERROR_EVENT, onFail)
+    return () => window.removeEventListener(DB_ERROR_EVENT, onFail)
+  }, [toast])
 
   if (auth.status === 'loading') {
     return (

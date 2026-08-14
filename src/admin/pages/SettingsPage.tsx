@@ -121,7 +121,12 @@ function AccountSettings() {
           </span>
           <h3 className="font-display text-sm font-extrabold text-brand-950">Display name</h3>
         </div>
-        <p className="text-xs leading-relaxed text-slate-500">Shown on the staff roster and next to anything you action.</p>
+        {/* Claimed it appeared "next to anything you action" — there is no
+            roster page, and lead assignment uses the fixed TEAM list in
+            constants.ts, so the name is currently stored and nothing more. */}
+        <p className="text-xs leading-relaxed text-slate-500">
+          Your name on the staff record in the database. Nothing in the dashboard displays it yet.
+        </p>
         <Input label="Name" value={nameValue} onChange={(e) => setName(e.target.value)} error={errors.name} />
         <div className="mt-auto flex justify-end">
           <Button
@@ -248,6 +253,7 @@ export default function SettingsPage() {
   const toast = useToast()
   const storedReviewUrl = useConfig<string>('googleReviewUrl', BUSINESS.googleReviewUrl)
   const [reviewDraft, setReviewDraft] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
   const reviewValue = reviewDraft ?? storedReviewUrl
   const reviewDirty = reviewDraft !== null && reviewDraft.trim() !== storedReviewUrl
 
@@ -256,6 +262,8 @@ export default function SettingsPage() {
     setReviewDraft(null)
     toast('Review destination URL saved. The Reviews page will use this link for new requests.', 'info')
   }
+
+  const remote = db.isRemote
 
   function resetDemoData() {
     const ok = window.confirm(
@@ -266,13 +274,27 @@ export default function SettingsPage() {
     toast('Demo data restored')
   }
 
-  function clearAllData() {
+  async function clearAllData() {
+    // Spelled out because this is now genuinely destructive and shared. It used
+    // to be a no-op against Postgres that still reported success.
     const ok = window.confirm(
-      'Start empty? This deletes every lead, opportunity, conversation, appointment and review request in this browser plus the analytics event log, and does NOT restore the demo seed. The content registry and the review URL saved on this page are kept.',
+      remote
+        ? 'Delete ALL customer data?\n\nThis permanently deletes every lead, opportunity, conversation, appointment, review request and content item from the database — for every staff member, on every device, not just this browser.\n\nThere is no undo and no backup.'
+        : 'Start empty? This deletes every lead, opportunity, conversation, appointment and review request in this browser plus the analytics event log, and does NOT restore the demo seed. The content registry and the review URL saved on this page are kept.',
     )
     if (!ok) return
-    db.clear()
-    toast('All data cleared — the dashboard is now empty.', 'info')
+
+    if (!remote) {
+      db.clear()
+      toast('All data cleared — the dashboard is now empty.', 'info')
+      return
+    }
+
+    setBusy('clear')
+    const { error } = await db.clearRemote()
+    setBusy(null)
+    if (error) return toast(`Nothing was deleted — ${error}`, 'warning')
+    toast('All records deleted from the database.', 'info')
   }
 
   return (
@@ -323,8 +345,14 @@ export default function SettingsPage() {
               </span>
               <h3 className="font-display text-sm font-extrabold text-brand-950">Google review URL</h3>
             </div>
+            {/* Was "the link customers are sent to when a review request goes
+                out". Nothing sends review requests, and the public site's review
+                links come from BUSINESS.googleReviewUrl in constants.ts, not from
+                here — so this described a delivery path that does not exist. */}
             <p className="text-xs leading-relaxed text-slate-500">
-              The link customers are sent to when a review request goes out. The Reviews page reads this same setting.
+              Where the Reviews page points you when you ask a customer for a review — copy it into a text or email
+              yourself. Nothing is sent automatically. Saved on this device only, and the review links on the public
+              website are set in the site’s code, not here.
             </p>
             <Input
               label="Review destination URL"
@@ -352,39 +380,56 @@ export default function SettingsPage() {
               <div className="min-w-0">
                 <h3 className="font-display text-sm font-extrabold text-brand-950">Dashboard data</h3>
                 <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-500">
-                  All dashboard data — leads, opportunities, conversations, appointments, review requests, content and settings — lives in
-                  this browser’s localStorage. Nothing on any server is affected, because there is no server.
+                  {remote ? (
+                    <>
+                      Leads, opportunities, conversations, appointments, review requests and content live in the
+                      Supabase database — <strong className="text-flame-700">shared by every staff member</strong>, not
+                      stored in this browser. Deleting here removes them for everyone, permanently, with no backup.
+                    </>
+                  ) : (
+                    <>
+                      This build has no database connected, so dashboard data lives in this browser’s localStorage and
+                      nothing on a server is affected.
+                    </>
+                  )}
                 </p>
               </div>
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className={`mt-5 grid gap-3 ${remote ? '' : 'sm:grid-cols-2'}`}>
               <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white/70 p-4">
                 <div>
-                  <h4 className="font-display text-sm font-bold text-brand-950">Start empty</h4>
+                  <h4 className="font-display text-sm font-bold text-brand-950">
+                    {remote ? 'Delete everything' : 'Start empty'}
+                  </h4>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    Empties leads, opportunities, conversations, appointments, review requests and the analytics event log — no demo records
-                    come back. The content registry and the review URL saved above are kept. Then submit the
-                    website form or chat with the assistant and watch real records land here.
+                    {remote
+                      ? 'Permanently deletes every lead, opportunity, conversation, appointment, review request and content item from the database, for all staff. Use this only to clear test records before going live — once real customer enquiries arrive there is no way to get them back.'
+                      : 'Empties leads, opportunities, conversations, appointments, review requests and the analytics event log — no demo records come back. The content registry and the review URL saved above are kept.'}
                   </p>
                 </div>
-                <Button size="sm" variant="primary" onClick={clearAllData}>
-                  Clear all data
+                <Button size="sm" variant="primary" onClick={clearAllData} disabled={busy !== null}>
+                  {busy === 'clear' ? 'Deleting…' : remote ? 'Delete all records' : 'Clear all data'}
                 </Button>
               </div>
 
-              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white/70 p-4">
-                <div>
-                  <h4 className="font-display text-sm font-bold text-brand-950">Restore the samples</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    Wipes current data and puts the original demo records back, so the dashboard is populated for a walkthrough. This one also
-                    erases the integration values and review URL saved above — they return to their defaults.
-                  </p>
+              {/* Restoring a demo seed only makes sense against browser storage.
+                  Against the real database it did nothing at all, while still
+                  reporting "Demo data restored". */}
+              {!remote && (
+                <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white/70 p-4">
+                  <div>
+                    <h4 className="font-display text-sm font-bold text-brand-950">Restore the samples</h4>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                      Wipes current data and puts the original demo records back, so the dashboard is populated for a walkthrough. This one also
+                      erases the integration values and review URL saved above — they return to their defaults.
+                    </p>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={resetDemoData}>
+                    Reset demo data
+                  </Button>
                 </div>
-                <Button size="sm" variant="outline" onClick={resetDemoData}>
-                  Reset demo data
-                </Button>
-              </div>
+              )}
             </div>
           </Card>
         </section>
@@ -397,12 +442,26 @@ export default function SettingsPage() {
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
                 <ShieldAlert className="size-5" aria-hidden="true" />
               </span>
+              {/* These notes described the pre-Supabase prototype and were left
+                  claiming the login was a bypassable demo gate long after real
+                  auth landed — which would push an owner into "fixing" security
+                  that already exists, or distrusting a dashboard that is sound. */}
               <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-600">
-                <li>The dashboard login is a client-side demo gate only — anyone with the code can bypass it.</li>
-                <li>Replace it with real server-side authentication before this dashboard handles customer data in production.</li>
                 <li>
-                  Never expose API keys in frontend code. The config values on this page are for demo wiring only — real credentials belong in a
-                  server-side environment, never in the browser.
+                  Sign-in is real: Supabase Auth, plus a check that your account is on the staff roster. Creating an
+                  account is not enough to see anything.
+                </li>
+                <li>
+                  Every table enforces that check in the database itself, so records cannot be read or written by
+                  anyone who is not staff — not by editing the page, and not by calling the API directly.
+                </li>
+                <li>
+                  The key shipped in this site is the public one and is safe to expose; it grants nothing on its own.
+                  Secret keys belong only in server-side environment variables, never in the browser.
+                </li>
+                <li>
+                  Password reset by email is not available — no mail service is connected. Reset a password from the
+                  Supabase dashboard under Authentication → Users.
                 </li>
               </ul>
             </div>

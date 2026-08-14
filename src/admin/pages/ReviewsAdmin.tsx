@@ -12,7 +12,12 @@ import { Input, Select } from '@/components/ui/Field'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 
-const QUEUE_NOTE = 'Request queued locally — connect SMS/email in Settings to actually send it.'
+/*
+ * Nothing sends review requests — no SMS or email provider exists, and there is
+ * no Settings control to connect one. These records track who you have ASKED,
+ * so the wording says exactly that rather than implying a message went out.
+ */
+const ASK_NOTE = 'Marked as asked. Send them the link yourself — nothing goes out automatically.'
 
 const KPIS: { status: ReviewStatus; label: string; icon: LucideIcon; tone: 'brand' | 'flame' | 'sky' | 'green' }[] = [
   { status: 'not_requested', label: 'Not requested', icon: CircleDashed, tone: 'brand' },
@@ -59,9 +64,21 @@ export default function ReviewsAdmin() {
   const noEligibleLeads = eligibleLeads.length === 0
   const noReviews = reviews.length === 0
 
-  const queueRequest = (r: ReviewRequest) => {
-    db.upsert<ReviewRequest>('reviews', { ...r, status: 'sent', sentAt: new Date().toISOString() })
-    toast(QUEUE_NOTE, 'info')
+  /** Records that you asked this customer. Keeps the original date on a re-ask. */
+  const markAsked = (r: ReviewRequest) => {
+    db.upsert<ReviewRequest>('reviews', { ...r, status: 'sent', sentAt: r.sentAt ?? new Date().toISOString() })
+    toast(ASK_NOTE, 'info')
+  }
+
+  /**
+   * A nudge for someone who already opened the request. This used to call the
+   * same function as the first ask, which rewound their status from Opened back
+   * to Sent, moved the KPIs, and overwrote the original date — losing the record
+   * of when you first asked.
+   */
+  const markReminded = (r: ReviewRequest) => {
+    db.upsert<ReviewRequest>('reviews', { ...r, status: 'reminder_needed' })
+    toast(`Noted as needing a nudge — send ${r.customerName} the link again yourself.`, 'info')
   }
 
   const markCompleted = (r: ReviewRequest) => {
@@ -94,14 +111,14 @@ export default function ReviewsAdmin() {
       completedAt: null,
     })
     setModalOpen(false)
-    toast(QUEUE_NOTE, 'info')
+    toast(ASK_NOTE, 'info')
   }
 
   return (
     <>
       <PageHeader
         title="Reviews"
-        description="Request and track customer reviews after completed jobs. Requests are stored locally until an SMS/email integration is connected in Settings."
+        description="Track which customers you have asked for a review after a completed job. Saved to the shared database — but nothing is sent for you, so send the link yourself."
         actions={
           // Disabled buttons swallow hover, so the tooltip lives on the wrapper.
           <span title={noEligibleLeads ? 'No completed or won leads yet — a job has to be finished before its customer can be asked for a review.' : undefined}>
@@ -184,16 +201,19 @@ export default function ReviewsAdmin() {
                     <td className="px-4 py-3 text-slate-500">{fmtDate(r.completedAt)}</td>
                     <td className="px-4 py-3">
                       {r.status === 'not_requested' && (
-                        <Button size="sm" variant="outline" onClick={() => queueRequest(r)}>
+                        <Button size="sm" variant="outline" onClick={() => markAsked(r)}>
                           <Send className="size-3.5" aria-hidden="true" />
-                          Send request
+                          Mark as asked
                         </Button>
                       )}
                       {(r.status === 'sent' || r.status === 'opened' || r.status === 'reminder_needed') && (
                         <span className="flex flex-wrap items-center gap-2">
-                          <Button size="sm" variant="outline" onClick={() => queueRequest(r)}>
+                          {/* Was "Send reminder" wired to the same call as the first
+                              ask, which rewound an Opened request to Sent and
+                              overwrote the date it was first asked. */}
+                          <Button size="sm" variant="outline" onClick={() => markReminded(r)}>
                             <BellRing className="size-3.5" aria-hidden="true" />
-                            Send reminder
+                            Needs a nudge
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => markCompleted(r)}>
                             <CheckCircle2 className="size-3.5" aria-hidden="true" />
@@ -285,7 +305,7 @@ export default function ReviewsAdmin() {
             onChange={(e) => setModalPlatform(e.target.value as 'google' | 'facebook')}
           />
           <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
-            The request is queued in this browser only. Connect an SMS/email provider in Settings for requests to
+            Nothing is sent for you — copy the review link and send it yourself. This only records that you asked, for
             actually reach customers.
           </p>
           <div className="flex justify-end gap-2">

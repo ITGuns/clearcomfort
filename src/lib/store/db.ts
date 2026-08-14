@@ -108,6 +108,21 @@ function subscribe(key: CollectionKey): () => void {
   }
 }
 
+/**
+ * Writes are optimistic, so a rejection has to be announced after the fact —
+ * the row is already on screen and the page has already said "saved". Listeners
+ * (see AdminApp) turn this into a visible correction, because the alternative
+ * is a change that appears to succeed and then vanishes on the next refetch.
+ */
+export const DB_ERROR_EVENT = 'cc:db-write-failed'
+
+function reportWriteFailure(key: CollectionKey, message: string) {
+  console.error(`[db] write failed for ${key}:`, message)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(DB_ERROR_EVENT, { detail: { key, message } }))
+  }
+}
+
 /* --------------------------------------------------------------- public api */
 
 export const db = {
@@ -137,7 +152,10 @@ export const db = {
         .from(TABLES[key])
         .upsert(row, { onConflict: 'id' })
         .then(({ error }) => {
-          if (error) console.error(`[db] save failed for ${key}:`, error.message)
+          // A rejected write used to fail in console only: the optimistic row
+          // appeared, the page said "saved", then the refetch below quietly
+          // removed it again. Announce it so the UI can tell the truth.
+          if (error) reportWriteFailure(key, error.message)
           void fetchCollection(key)
         })
       return item
@@ -163,7 +181,7 @@ export const db = {
         .delete()
         .eq('id', id)
         .then(({ error }) => {
-          if (error) console.error(`[db] delete failed for ${key}:`, error.message)
+          if (error) reportWriteFailure(key, error.message)
           void fetchCollection(key)
         })
       return
@@ -182,6 +200,31 @@ export const db = {
 
   setConfig<T>(key: string, value: T) {
     writeLocal(`config_${key}`, value)
+  },
+
+  /**
+   * Deletes every record, for real.
+   *
+   * Against Postgres this was previously a no-op that still reported success —
+   * staff confirmed a dialog promising every lead would be erased, saw "All
+   * data cleared", and nothing happened. Now it either does it or says why not.
+   */
+  async clearRemote(): Promise<{ error: string | null }> {
+    if (!REMOTE || !supabase) return { error: 'Not connected to a database.' }
+    // Leads cascade to opportunities, appointments, conversations and review
+    // requests, but content_items stand alone — and unclaimed chat threads have
+    // no lead, so neither is reached by the cascade. Delete every table.
+    for (const key of Object.keys(TABLES) as CollectionKey[]) {
+      const { error } = await supabase
+        .from(TABLES[key])
+        .delete()
+        .not('id', 'is', null) // PostgREST refuses an unfiltered delete
+      if (error) return { error: `${TABLES[key]}: ${error.message}` }
+    }
+    clearEvents()
+    await Promise.all((Object.keys(TABLES) as CollectionKey[]).map((k) => fetchCollection(k)))
+    emit()
+    return { error: null }
   },
 
   /** Restores the demo seed. Local mode only — it never touches real data. */
@@ -252,7 +295,12 @@ export function useCollection<T extends { id: string }>(key: CollectionKey): T[]
 
   useEffect(() => {
     if (!REMOTE) return
-    if (!loaded.has(key)) void fetchCollection(key)
+    // Refetch on every mount, not just the first. The realtime channel only
+    // exists while a page using this collection is mounted, so anything that
+    // changed while you were on another page — including rows cascade-deleted
+    // by a lead deletion — was never seen. Fetching only when unloaded left
+    // boards showing deals that no longer exist until a full browser reload.
+    void fetchCollection(key)
     return subscribe(key)
   }, [key])
 
