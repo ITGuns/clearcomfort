@@ -14,6 +14,23 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = resolve(root, 'dist')
 
+/**
+ * Hosts inject env vars into process.env, but a local `npm run build` only has
+ * them in .env — which Vite loads for the app but not for this script. Read it
+ * so local and hosted builds produce identical output.
+ */
+function loadEnvFile() {
+  try {
+    for (const line of readFileSync(resolve(root, '.env'), 'utf8').split('\n')) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)$/)
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, '')
+    }
+  } catch {
+    /* no .env — hosted build or fresh clone */
+  }
+}
+loadEnvFile()
+
 const ORIGIN = (process.env.VITE_SITE_ORIGIN || 'https://www.clearcomfortnc.com').trim().replace(/\/+$/, '')
 const NETLIFY_FORMS = (process.env.VITE_NETLIFY_FORMS || '').trim() === 'true'
 

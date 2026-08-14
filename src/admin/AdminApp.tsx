@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import {
   BarChart3,
@@ -16,7 +16,9 @@ import {
   Zap,
 } from 'lucide-react'
 import { BUSINESS } from '@/lib/constants'
-import { login, logout, useAuthed } from './auth'
+import { sendPasswordReset, signIn, signOut, useAuth } from './auth'
+import { isSupabaseConfigured } from '@/lib/supabase'
+import { resetCache } from '@/lib/store/db'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import Overview from './pages/Overview'
@@ -43,9 +45,8 @@ const NAV = [
   { to: '/admin/settings', label: 'Settings', icon: SettingsIcon },
 ]
 
-function Login() {
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+/** Shared chrome for the signed-out states. */
+function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 p-4">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -54,15 +55,60 @@ function Login() {
       </div>
       <div className="relative w-full max-w-sm rounded-3xl border border-white/60 bg-white/95 p-8 shadow-lift backdrop-blur-xl animate-fade-up">
         <img src="/brand/logo.svg" alt={`${BUSINESS.name} logo`} className="mx-auto h-16 w-auto" />
-        <h1 className="mt-5 text-center font-display text-xl font-extrabold text-brand-950">Staff Dashboard</h1>
-        <p className="mt-1 text-center text-sm text-slate-500">Lead management for {BUSINESS.shortName}</p>
-        <form
-          className="mt-6 space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!login(password)) setError('Incorrect password.')
-          }}
-        >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function Login() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setNotice('')
+    const { error: err } = await signIn(email, password)
+    setBusy(false)
+    if (err) setError(err)
+  }
+
+  async function handleReset() {
+    if (!email.trim()) return setError('Enter your email address first, then choose “Forgot password”.')
+    setBusy(true)
+    const { error: err } = await sendPasswordReset(email)
+    setBusy(false)
+    if (err) setError(err)
+    else setNotice('If that address has an account, a reset link is on its way.')
+  }
+
+  return (
+    <AuthShell>
+      <h1 className="mt-5 text-center font-display text-xl font-extrabold text-brand-950">Staff Dashboard</h1>
+      <p className="mt-1 text-center text-sm text-slate-500">Lead management for {BUSINESS.shortName}</p>
+
+      {!isSupabaseConfigured ? (
+        <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
+          This build has no Supabase connection, so there is nothing to sign in to. Set{' '}
+          <code className="font-mono">VITE_SUPABASE_URL</code> and <code className="font-mono">VITE_SUPABASE_ANON_KEY</code>.
+        </p>
+      ) : (
+        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+          <Input
+            label="Email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              setError('')
+            }}
+          />
           <Input
             label="Password"
             type="password"
@@ -74,21 +120,63 @@ function Login() {
               setError('')
             }}
             error={error}
+            hint={notice || undefined}
           />
-          <Button type="submit" variant="secondary" className="w-full">
-            Sign in
+          <Button type="submit" variant="secondary" className="w-full" disabled={busy}>
+            {busy ? 'Signing in…' : 'Sign in'}
           </Button>
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={busy}
+            className="w-full text-center text-xs font-semibold text-slate-500 transition-colors hover:text-brand-700"
+          >
+            Forgot password?
+          </button>
         </form>
-      </div>
-    </div>
+      )}
+    </AuthShell>
+  )
+}
+
+/** Signed in with a valid account that simply isn't on the staff roster. */
+function NotStaff({ email }: { email: string }) {
+  return (
+    <AuthShell>
+      <h1 className="mt-5 text-center font-display text-xl font-extrabold text-brand-950">No dashboard access</h1>
+      <p className="mt-3 text-center text-sm leading-relaxed text-slate-600">
+        You’re signed in as <strong className="text-brand-800">{email}</strong>, but this account isn’t on the Clear
+        Comfort staff list, so no customer data is available to it.
+      </p>
+      <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
+        Ask an administrator to add you, then sign in again.
+      </p>
+      <Button variant="outline" className="mt-6 w-full" onClick={() => void signOut()}>
+        Sign out
+      </Button>
+    </AuthShell>
   )
 }
 
 export default function AdminApp() {
-  const authed = useAuthed()
+  const auth = useAuth()
   const [mobileNav, setMobileNav] = useState(false)
 
-  if (!authed) return <Login />
+  // Clear cached rows whenever the signed-in identity changes, so one user's
+  // data can never flash up for the next.
+  useEffect(() => {
+    if (auth.status !== 'signed-in') resetCache()
+  }, [auth.status])
+
+  if (auth.status === 'loading') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-100/70 text-sm text-slate-500">
+        Checking your session…
+      </div>
+    )
+  }
+  if (auth.status === 'signed-out') return <Login />
+  if (auth.status === 'not-staff') return <NotStaff email={auth.email} />
 
   return (
     <div className="relative flex min-h-screen bg-slate-100/70">
@@ -153,7 +241,7 @@ export default function AdminApp() {
           <div className="border-t border-slate-100 p-3">
             <button
               type="button"
-              onClick={logout}
+              onClick={() => void signOut()}
               className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-slate-500 transition-colors hover:bg-flame-50 hover:text-flame-700"
             >
               <LogOut className="size-4.5" aria-hidden="true" />

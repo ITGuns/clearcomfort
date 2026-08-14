@@ -31,7 +31,10 @@ export const LEAD_ENDPOINT = env('VITE_LEAD_ENDPOINT')
 export const USE_NETLIFY_FORMS = env('VITE_NETLIFY_FORMS') === 'true'
 
 /** True when a submitted request actually reaches the business. */
-export const LEAD_DELIVERY_ENABLED = Boolean(LEAD_ENDPOINT) || USE_NETLIFY_FORMS
+/** Supabase is a delivery route too — leads insert straight into the database. */
+const SUPABASE_READY = Boolean(env('VITE_SUPABASE_URL') && env('VITE_SUPABASE_ANON_KEY'))
+
+export const LEAD_DELIVERY_ENABLED = Boolean(LEAD_ENDPOINT) || USE_NETLIFY_FORMS || SUPABASE_READY
 
 /**
  * The staff dashboard is a local-only prototype with a client-side password,

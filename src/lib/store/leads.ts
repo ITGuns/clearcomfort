@@ -3,6 +3,7 @@ import { db, newId } from './db'
 import { track } from '../analytics'
 import { BUSINESS } from '../constants'
 import { ADMIN_ENABLED, LEAD_DELIVERY_ENABLED, LEAD_ENDPOINT, USE_NETLIFY_FORMS } from '../config'
+import { supabase } from '../supabase'
 
 export interface NewLeadInput {
   name: string
@@ -54,6 +55,24 @@ export async function deliverLead(lead: Lead): Promise<DeliveryResult> {
   }
 
   try {
+    // Preferred route: straight into the database. RLS lets an anonymous
+    // visitor INSERT a clean lead and nothing else (migration 0002).
+    if (supabase) {
+      const { error } = await supabase.from('leads').insert({
+        name: lead.name,
+        email: lead.email,
+        phone: lead.phone,
+        service: lead.service,
+        property_type: lead.propertyType,
+        description: lead.description,
+        preferred_time: lead.preferredTime,
+        source: lead.source === 'chat_assistant' ? 'chat_assistant' : 'website_form',
+        status: 'new',
+      })
+      if (error) return { status: 'failed', error: error.message }
+      return { status: 'delivered' }
+    }
+
     if (USE_NETLIFY_FORMS) {
       const body = new URLSearchParams({ 'form-name': 'service-request', ...payload } as Record<string, string>)
       const res = await fetch('/', {

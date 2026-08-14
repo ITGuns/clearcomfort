@@ -1,6 +1,6 @@
 {
   "name": "clear-comfort",
-  "description": "Clear Comfort Plumbing, Heating & Cooling \u2014 marketing site + lead management dashboard",
+  "description": "Clear Comfort Plumbing, Heating & Cooling — marketing site + lead management dashboard",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.112.3",
     "lucide-react": "^0.525.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
