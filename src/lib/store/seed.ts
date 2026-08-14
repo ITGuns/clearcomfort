@@ -1,10 +1,8 @@
 import type {
   Appointment,
-  AutomationRule,
   ContentItem,
   Conversation,
   Lead,
-  MissedCallConfig,
   Opportunity,
   ReviewRequest,
 } from '../types'
@@ -344,100 +342,15 @@ const DEMO_CONTENT: ContentItem[] = [
   },
 ]
 
-const DEMO_AUTOMATIONS: AutomationRule[] = [
-  {
-    id: 'auto_01',
-    name: 'Inquiry confirmation',
-    trigger: 'Lead submits any form',
-    channel: 'email',
-    delay: 'Immediately',
-    template:
-      'Thanks for reaching out to Clear Comfort Plumbing, Heating & Cooling! We received your request and will contact you shortly. Need us sooner? Call or text (919) 616-4625.',
-    enabled: true,
-    requiresIntegration: true,
-  },
-  {
-    id: 'auto_02',
-    name: 'Missed-call text-back',
-    trigger: 'Incoming call not answered',
-    channel: 'sms',
-    delay: 'Within 1 minute',
-    template: 'Hi! This is Clear Comfort Plumbing, Heating & Cooling. We noticed we missed your call. How can we help?',
-    enabled: true,
-    requiresIntegration: true,
-  },
-  {
-    id: 'auto_03',
-    name: 'Uncontacted lead reminder',
-    trigger: 'Lead still “new” after 4 business hours',
-    channel: 'email',
-    delay: '4 hours',
-    template: 'Internal alert: a lead has not been contacted yet. Follow up promptly to keep response times strong.',
-    enabled: true,
-    requiresIntegration: true,
-  },
-  {
-    id: 'auto_04',
-    name: 'Appointment reminder',
-    trigger: 'Confirmed appointment approaching',
-    channel: 'sms',
-    delay: '24 hours before',
-    template:
-      'Reminder from Clear Comfort: your service visit is scheduled for tomorrow. Reply here or call (919) 616-4625 if anything changes.',
-    enabled: true,
-    requiresIntegration: true,
-  },
-  {
-    id: 'auto_05',
-    name: 'Post-service thank you',
-    trigger: 'Job marked completed',
-    channel: 'email',
-    delay: '2 hours after completion',
-    template:
-      'Thank you for choosing Clear Comfort Plumbing, Heating & Cooling! If anything doesn’t seem right, reply to this message and we’ll make it right.',
-    enabled: true,
-    requiresIntegration: true,
-  },
-  {
-    id: 'auto_06',
-    name: 'Review request',
-    trigger: 'Job completed + 1 day',
-    channel: 'sms',
-    delay: '1 day after completion',
-    template:
-      'Hi {name} — thanks again for choosing Clear Comfort! If you were happy with our work, would you mind leaving us a quick review? {review_link}',
-    enabled: false,
-    requiresIntegration: true,
-  },
-  {
-    id: 'auto_07',
-    name: 'Re-engagement',
-    trigger: 'Open opportunity inactive for 14 days',
-    channel: 'email',
-    delay: '14 days of inactivity',
-    template:
-      'Hi {name}, just checking in on your {service} estimate from Clear Comfort. Questions? We’re happy to help — call or text (919) 616-4625.',
-    enabled: false,
-    requiresIntegration: true,
-  },
-]
-
-export const DEFAULT_MISSED_CALL_CONFIG: MissedCallConfig = {
-  enabled: true,
-  replyTemplate: 'Hi! This is Clear Comfort Plumbing, Heating & Cooling. We noticed we missed your call. How can we help?',
-  delaySeconds: 30,
-  businessHoursOnly: false,
-}
-
 let seeding = false
 
 /**
  * Installs only the pieces that are configuration rather than CRM records —
- * automation rules, the content registry and the missed-call defaults — and
+ * the content registry — and
  * leaves every customer-record collection empty.
  *
  * Used by "Clear all data" so the dashboard starts blank for testing the real
- * capture flows while the automation and content features remain exercisable.
+ * capture flows while the content feature remains exercisable.
  */
 export function seedConfigOnly() {
   try {
@@ -448,8 +361,6 @@ export function seedConfigOnly() {
     put('reviews', [])
     put('appointments', [])
     put('content', DEMO_CONTENT.filter((c) => !c.demo))
-    put('automations', DEMO_AUTOMATIONS)
-    put('config_missedCall', DEFAULT_MISSED_CALL_CONFIG)
   } catch {
     /* storage unavailable */
   }
@@ -467,8 +378,6 @@ export function seedIfEmpty() {
     put('reviews', DEMO_REVIEWS)
     put('appointments', DEMO_APPOINTMENTS)
     put('content', DEMO_CONTENT)
-    put('automations', DEMO_AUTOMATIONS)
-    put('config_missedCall', DEFAULT_MISSED_CALL_CONFIG)
     localStorage.setItem('cc_seeded', new Date().toISOString())
   } catch {
     /* storage unavailable */

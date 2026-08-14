@@ -13,7 +13,6 @@ import {
   Target,
   Users,
   X,
-  Zap,
 } from 'lucide-react'
 import { BUSINESS } from '@/lib/constants'
 import { sendPasswordReset, signIn, signOut, useAuth } from './auth'
@@ -27,7 +26,6 @@ import Opportunities from './pages/Opportunities'
 import Conversations from './pages/Conversations'
 import Appointments from './pages/Appointments'
 import ReviewsAdmin from './pages/ReviewsAdmin'
-import Automations from './pages/Automations'
 import ContentAdmin from './pages/ContentAdmin'
 import Analytics from './pages/Analytics'
 import SettingsPage from './pages/SettingsPage'
@@ -39,7 +37,6 @@ const NAV = [
   { to: '/admin/conversations', label: 'Conversations', icon: MessagesSquare },
   { to: '/admin/appointments', label: 'Appointments', icon: CalendarClock },
   { to: '/admin/reviews', label: 'Reviews', icon: Star },
-  { to: '/admin/automations', label: 'Automation', icon: Zap },
   { to: '/admin/content', label: 'Content', icon: FileText },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/admin/settings', label: 'Settings', icon: SettingsIcon },
@@ -284,7 +281,6 @@ export default function AdminApp() {
             <Route path="conversations" element={<Conversations />} />
             <Route path="appointments" element={<Appointments />} />
             <Route path="reviews" element={<ReviewsAdmin />} />
-            <Route path="automations" element={<Automations />} />
             <Route path="content" element={<ContentAdmin />} />
             <Route path="analytics" element={<Analytics />} />
             <Route path="settings" element={<SettingsPage />} />

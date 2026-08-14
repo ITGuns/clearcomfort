@@ -212,25 +212,6 @@ export interface ContentItem {
   demo?: boolean
 }
 
-export interface AutomationRule {
-  id: string
-  name: string
-  trigger: string
-  channel: Channel
-  delay: string
-  template: string
-  enabled: boolean
-  /** True until a real SMS/email provider is connected in Settings. */
-  requiresIntegration: boolean
-}
-
-export interface MissedCallConfig {
-  enabled: boolean
-  replyTemplate: string
-  delaySeconds: number
-  businessHoursOnly: boolean
-}
-
 export interface AnalyticsEvent {
   at: string
   name: string

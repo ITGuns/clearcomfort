@@ -38,6 +38,62 @@ export async function signOut(): Promise<void> {
   await supabase?.auth.signOut()
 }
 
+/**
+ * Changes the signed-in user's password.
+ *
+ * The current password is verified first by re-authenticating with it. Supabase
+ * does not require this, but without it anyone who found an unlocked, signed-in
+ * machine could silently take over the account.
+ */
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase is not configured for this build.' }
+  if (newPassword.length < 8) return { error: 'Use at least 8 characters for the new password.' }
+
+  const { data } = await supabase.auth.getUser()
+  const email = data.user?.email
+  if (!email) return { error: 'You are not signed in.' }
+
+  const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password: currentPassword })
+  if (reauthError) return { error: 'Your current password is not correct.' }
+
+  const { error } = await supabase.auth.updateUser({ password: newPassword })
+  return { error: error?.message ?? null }
+}
+
+/**
+ * Starts a login-email change. Supabase emails a confirmation link, and the
+ * address only changes once that link is opened — so the old address keeps
+ * working until then, and a typo cannot lock anyone out.
+ */
+export async function changeEmail(newEmail: string, currentPassword: string): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase is not configured for this build.' }
+  const next = newEmail.trim()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) return { error: 'Enter a valid email address.' }
+
+  const { data } = await supabase.auth.getUser()
+  const email = data.user?.email
+  if (!email) return { error: 'You are not signed in.' }
+  if (next.toLowerCase() === email.toLowerCase()) return { error: 'That is already your sign-in email.' }
+
+  const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password: currentPassword })
+  if (reauthError) return { error: 'Your current password is not correct.' }
+
+  const { error } = await supabase.auth.updateUser({ email: next })
+  return { error: error?.message ?? null }
+}
+
+/** Updates the display name on the staff roster. */
+export async function changeDisplayName(fullName: string): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase is not configured for this build.' }
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) return { error: 'You are not signed in.' }
+  const { error } = await supabase.from('staff').update({ full_name: fullName.trim() }).eq('id', data.user.id)
+  return { error: error?.message ?? null }
+}
+
 export async function sendPasswordReset(email: string): Promise<{ error: string | null }> {
   if (!supabase) return { error: 'Supabase is not configured for this build.' }
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {

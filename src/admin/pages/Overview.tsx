@@ -13,13 +13,12 @@ import {
   Target,
   Trophy,
   XCircle,
-  Zap,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PageHeader, Card, KpiCard, EmptyState, DemoBadge, LineChart } from '../components'
 import { useCollection } from '@/lib/store/db'
 import { getEvents } from '@/lib/analytics'
-import type { Appointment, AutomationRule, Lead, Opportunity, ReviewRequest } from '@/lib/types'
+import type { Appointment, Lead, Opportunity, ReviewRequest } from '@/lib/types'
 
 const HOUR = 3600 * 1000
 
@@ -50,7 +49,6 @@ export default function Overview() {
   const opportunities = useCollection<Opportunity>('opportunities')
   const appointments = useCollection<Appointment>('appointments')
   const reviews = useCollection<ReviewRequest>('reviews')
-  const automations = useCollection<AutomationRule>('automations')
 
   /* ---------- KPIs (all derived from store data) ---------- */
   const byStatus = (s: Lead['status']) => leads.filter((l) => l.status === s).length
@@ -119,21 +117,6 @@ export default function Overview() {
       detail: 'Marked "not requested" or "reminder needed" in the review tracker.',
       to: '/admin/reviews',
       linkLabel: 'Open review tracker',
-    })
-  }
-
-  const disabled = automations.filter((a) => !a.enabled)
-  if (disabled.length > 0) {
-    const reviewAutoOff = disabled.some((a) => a.name.toLowerCase().includes('review'))
-    recommendations.push({
-      key: 'automations-off',
-      icon: Zap,
-      claim: reviewAutoOff
-        ? `Review-request automation is off${disabled.length > 1 ? ` (+${disabled.length - 1} more disabled)` : ''}`
-        : `${plural(disabled.length, 'automation')} turned off`,
-      detail: 'Disabled rules never fire, even once an SMS/email provider is connected.',
-      to: '/admin/automations',
-      linkLabel: 'Manage automations',
     })
   }
 

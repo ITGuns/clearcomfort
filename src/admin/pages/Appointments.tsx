@@ -124,7 +124,7 @@ export default function Appointments() {
               <Link to="/admin/leads" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
                 Leads page
               </Link>{' '}
-              — or from the website quote form, the Comfort Assistant chat, or “Simulate missed call” on Automations — then log an
+              — or from the website quote form and the Comfort Assistant chat — then log an
               appointment for it.
             </p>
           )}
@@ -250,7 +250,7 @@ export default function Appointments() {
               <Link to="/admin/leads" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
                 Leads page
               </Link>{' '}
-              — or let the website quote form, the Comfort Assistant chat, or “Simulate missed call” on Automations create the
+              — or let the website quote form and the Comfort Assistant chat create the
               first one — then come back here.
             </p>
             <div className="flex justify-end pt-1">

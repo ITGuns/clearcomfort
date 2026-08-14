@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import type { FormEvent, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { Archive, ArrowLeft, Mail, MessageCircle, Phone, RotateCcw, Send, Smartphone } from 'lucide-react'
@@ -160,11 +159,8 @@ export default function Conversations() {
                 hint="Threads land here when a visitor chats with the Comfort Assistant on the public site — the bubble in the bottom-right corner."
               />
               <p className="mx-auto mt-3 max-w-md text-center text-xs leading-relaxed text-slate-500">
-                To start one from the dashboard, run{' '}
-                <Link to="/admin/automations" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
-                  Simulate missed call
-                </Link>{' '}
-                on the Automations page — it creates a demo lead and SMS thread locally. No real text is sent.
+                Replies you send from here are stored with the thread; connect an SMS or email provider before they
+                reach the customer.
               </p>
             </>
           ) : (

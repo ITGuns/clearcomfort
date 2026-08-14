@@ -1,77 +1,12 @@
 import { useState } from 'react'
-import type { LucideIcon } from 'lucide-react'
-import {
-  BarChart3,
-  Bot,
-  Building2,
-  CalendarClock,
-  Mail,
-  MessageSquareText,
-  ShieldAlert,
-  Star,
-  TriangleAlert,
-} from 'lucide-react'
+import { AtSign, Building2, KeyRound, ShieldAlert, Star, TriangleAlert, UserRound } from 'lucide-react'
 import { BUSINESS } from '@/lib/constants'
 import { db, useConfig } from '@/lib/store/db'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
-import { Badge } from '@/components/ui/Badge'
 import { useToast } from '@/components/ui/Toast'
 import { Card, PageHeader } from '../components'
-
-/* ---------- Integration definitions (page-local) ---------- */
-
-interface IntegrationDef {
-  key: string
-  name: string
-  icon: LucideIcon
-  description: string
-  inputLabel: string
-  placeholder: string
-}
-
-const INTEGRATIONS: IntegrationDef[] = [
-  {
-    key: 'sms',
-    name: 'SMS provider',
-    icon: MessageSquareText,
-    description: 'Connecting Twilio (or similar) lets missed-call text-back, review requests, and appointment reminders actually send.',
-    inputLabel: 'Account SID / API endpoint',
-    placeholder: 'e.g. https://api.twilio.com/… or AC…',
-  },
-  {
-    key: 'email',
-    name: 'Email provider',
-    icon: Mail,
-    description: 'Connecting SendGrid, Postmark, or SMTP enables lead notifications, follow-up emails, and review request emails.',
-    inputLabel: 'API key ID / endpoint',
-    placeholder: 'e.g. https://api.sendgrid.com/v3/…',
-  },
-  {
-    key: 'calendar',
-    name: 'Calendar sync',
-    icon: CalendarClock,
-    description: 'Connecting Google Calendar or Housecall Pro keeps appointment requests in sync with the real schedule.',
-    inputLabel: 'Calendar ID / endpoint',
-    placeholder: 'e.g. clearcomfortnc@gmail.com',
-  },
-  {
-    key: 'analytics',
-    name: 'Analytics',
-    icon: BarChart3,
-    description: 'Connecting GA4 or Plausible sends site events to a real analytics property instead of this browser only.',
-    inputLabel: 'Measurement ID / domain',
-    placeholder: 'e.g. G-XXXXXXXXXX or plausible.io/…',
-  },
-  {
-    key: 'ai_assistant',
-    name: 'AI assistant backend',
-    icon: Bot,
-    description: 'Connecting an assistant API endpoint powers the website chat with real answers instead of the scripted demo flow.',
-    inputLabel: 'Assistant API endpoint',
-    placeholder: 'e.g. https://api.example.com/assistant',
-  },
-]
+import { changeDisplayName, changeEmail, changePassword, useAuth } from '../auth'
 
 /* ---------- Section building blocks ---------- */
 
@@ -88,54 +23,176 @@ function ProfileRow({ label, value }: { label: string; value: string }) {
   )
 }
 
-function IntegrationCard({ def }: { def: IntegrationDef }) {
-  const toast = useToast()
-  const stored = useConfig<string>(`integration_${def.key}`, '')
-  const [draft, setDraft] = useState<string | null>(null)
-  const value = draft ?? stored
-  const dirty = draft !== null && draft.trim() !== stored
-  // Reflects the saved config only — a stored value is never a live connection.
-  const configured = stored.trim().length > 0
+/* ---------- Account management ---------- */
 
-  function save() {
-    db.setConfig(`integration_${def.key}`, value.trim())
-    setDraft(null)
-    toast(`${def.name} config saved locally. Features stay in demo mode until a real backend uses it.`, 'info')
+/**
+ * Sign-in email, display name and password for the signed-in staff member.
+ *
+ * All three go through Supabase Auth against the real database. Changing the
+ * email or password re-checks the current password first, so an unattended
+ * signed-in machine can't be used to take the account over; the email change is
+ * then confirmed by a link sent to the NEW address.
+ */
+function AccountSettings() {
+  const auth = useAuth()
+  const toast = useToast()
+
+  const [name, setName] = useState<string | null>(null)
+  const [email, setEmail] = useState('')
+  const [emailPassword, setEmailPassword] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [busy, setBusy] = useState<string | null>(null)
+
+  const profile = auth.status === 'signed-in' ? auth.profile : null
+  const nameValue = name ?? profile?.fullName ?? ''
+
+  async function saveName() {
+    setBusy('name')
+    const { error } = await changeDisplayName(nameValue)
+    setBusy(null)
+    if (error) return setErrors({ name: error })
+    setErrors({})
+    toast('Display name updated.')
   }
 
-  const Icon = def.icon
+  async function saveEmail() {
+    setBusy('email')
+    const { error } = await changeEmail(email, emailPassword)
+    setBusy(null)
+    if (error) return setErrors({ email: error })
+    setErrors({})
+    const sentTo = email.trim()
+    setEmail('')
+    setEmailPassword('')
+    toast(`Confirmation sent to ${sentTo}. Your sign-in email changes once you open that link.`, 'info')
+  }
+
+  async function savePassword() {
+    if (newPassword !== confirmPassword) return setErrors({ confirmPassword: 'The two new passwords do not match.' })
+    setBusy('password')
+    const { error } = await changePassword(currentPassword, newPassword)
+    setBusy(null)
+    if (error) return setErrors({ currentPassword: error })
+    setErrors({})
+    setCurrentPassword('')
+    setNewPassword('')
+    setConfirmPassword('')
+    toast('Password changed. Use the new one next time you sign in.')
+  }
+
+  if (!profile) {
+    return (
+      <Card>
+        <p className="text-sm text-slate-500">Sign in to manage your account.</p>
+      </Card>
+    )
+  }
+
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-3">
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Card className="flex flex-col gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-            <Icon className="size-4.5" aria-hidden="true" />
+            <UserRound className="size-4.5" aria-hidden="true" />
           </span>
-          <h3 className="font-display text-sm font-extrabold text-brand-950">{def.name}</h3>
+          <h3 className="font-display text-sm font-extrabold text-brand-950">Display name</h3>
         </div>
-        <span title={configured ? 'A value is saved in local config — not a live connection.' : 'No value saved yet.'}>
-          <Badge tone={configured ? 'sky' : 'slate'}>{configured ? 'Configured' : 'Not connected'}</Badge>
-        </span>
-      </div>
-      <p className="text-xs leading-relaxed text-slate-500">{def.description}</p>
-      <Input
-        label={def.inputLabel}
-        placeholder={def.placeholder}
-        value={value}
-        onChange={(e) => setDraft(e.target.value)}
-        hint={stored ? 'A value is stored in this browser’s local config.' : undefined}
-      />
-      <div className="flex items-center justify-end">
-        <Button size="sm" variant="outline" onClick={save} disabled={!dirty}>
-          Save
-        </Button>
-      </div>
-      <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
-        {configured
-          ? '“Configured” only means a value is stored in local config — nothing was connected or verified, and this feature stays in demo mode until a real backend uses it.'
-          : 'Saving stores this value in local config only — features stay in demo mode until a real backend uses it.'}
-      </p>
-    </Card>
+        <p className="text-xs leading-relaxed text-slate-500">Shown on the staff roster and next to anything you action.</p>
+        <Input label="Name" value={nameValue} onChange={(e) => setName(e.target.value)} error={errors.name} />
+        <div className="mt-auto flex justify-end">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={saveName}
+            disabled={busy !== null || nameValue.trim() === (profile.fullName ?? '').trim()}
+          >
+            {busy === 'name' ? 'Saving…' : 'Save name'}
+          </Button>
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+            <AtSign className="size-4.5" aria-hidden="true" />
+          </span>
+          <h3 className="font-display text-sm font-extrabold text-brand-950">Sign-in email</h3>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-500">
+          Currently <strong className="text-brand-800">{profile.email}</strong>. A confirmation link goes to the new
+          address and the change only lands once you open it — so a typo can’t lock you out.
+        </p>
+        <Input
+          label="New email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+        />
+        <Input
+          label="Current password"
+          type="password"
+          autoComplete="current-password"
+          value={emailPassword}
+          onChange={(e) => setEmailPassword(e.target.value)}
+        />
+        <div className="mt-auto flex justify-end">
+          <Button size="sm" variant="outline" onClick={saveEmail} disabled={busy !== null || !email.trim() || !emailPassword}>
+            {busy === 'email' ? 'Sending…' : 'Change email'}
+          </Button>
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+            <KeyRound className="size-4.5" aria-hidden="true" />
+          </span>
+          <h3 className="font-display text-sm font-extrabold text-brand-950">Password</h3>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-500">
+          At least 8 characters. Stored only as a hash, so nobody — including us — can read it back.
+        </p>
+        <Input
+          label="Current password"
+          type="password"
+          autoComplete="current-password"
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          error={errors.currentPassword}
+        />
+        <Input
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+        />
+        <Input
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          error={errors.confirmPassword}
+        />
+        <div className="mt-auto flex justify-end">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={savePassword}
+            disabled={busy !== null || !currentPassword || !newPassword || !confirmPassword}
+          >
+            {busy === 'password' ? 'Updating…' : 'Change password'}
+          </Button>
+        </div>
+      </Card>
+    </div>
   )
 }
 
@@ -156,7 +213,7 @@ export default function SettingsPage() {
 
   function resetDemoData() {
     const ok = window.confirm(
-      'Reset all dashboard data? This clears every lead, opportunity, conversation, appointment, and review request stored in this browser and restores the demo seed. It also erases the integration values and review URL saved on this page — they go back to their defaults.',
+      'Reset all dashboard data? This clears every lead, opportunity, conversation, appointment, and review request stored in this browser and restores the demo seed. It also resets the review URL saved on this page to its default.',
     )
     if (!ok) return
     db.reset()
@@ -165,7 +222,7 @@ export default function SettingsPage() {
 
   function clearAllData() {
     const ok = window.confirm(
-      'Start empty? This deletes every lead, opportunity, conversation, appointment and review request in this browser plus the analytics event log, and does NOT restore the demo seed. Automation rules, the content registry, the integration values and the review URL saved on this page are kept.',
+      'Start empty? This deletes every lead, opportunity, conversation, appointment and review request in this browser plus the analytics event log, and does NOT restore the demo seed. The content registry and the review URL saved on this page are kept.',
     )
     if (!ok) return
     db.clear()
@@ -176,7 +233,7 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="Business identity, integration wiring, and demo-data controls. Everything on this page is stored in this browser only."
+        description="Your account, business identity, and data controls."
       />
 
       <div className="space-y-8">
@@ -204,14 +261,10 @@ export default function SettingsPage() {
           </Card>
         </section>
 
-        {/* 2 — Integrations */}
+        {/* 2 — Your account */}
         <section>
-          <SectionTitle>Integrations</SectionTitle>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {INTEGRATIONS.map((def) => (
-              <IntegrationCard key={def.key} def={def} />
-            ))}
-          </div>
+          <SectionTitle>Your account</SectionTitle>
+          <AccountSettings />
         </section>
 
         {/* 3 — Review destination */}
@@ -265,7 +318,7 @@ export default function SettingsPage() {
                   <h4 className="font-display text-sm font-bold text-brand-950">Start empty</h4>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
                     Empties leads, opportunities, conversations, appointments, review requests and the analytics event log — no demo records
-                    come back. Automation rules, content, and the integration values and review URL saved above are all kept. Then submit the
+                    come back. The content registry and the review URL saved above are kept. Then submit the
                     website form or chat with the assistant and watch real records land here.
                   </p>
                 </div>

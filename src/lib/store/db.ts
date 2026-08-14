@@ -23,7 +23,6 @@ export type CollectionKey =
   | 'reviews'
   | 'appointments'
   | 'content'
-  | 'automations'
 
 const PREFIX = 'cc_data_'
 const REMOTE = isSupabaseConfigured
@@ -206,7 +205,7 @@ export const db = {
     let savedConfig: [string, string][] = []
     try {
       savedConfig = Object.keys(localStorage)
-        .filter((k) => k.startsWith(`${PREFIX}config_`) && k !== `${PREFIX}config_missedCall`)
+        .filter((k) => k.startsWith(`${PREFIX}config_`))
         .map((k) => [k, localStorage.getItem(k) as string])
     } catch {
       /* storage unavailable */

@@ -5,7 +5,6 @@ import type {
   Lead,
   Opportunity,
   ReviewRequest,
-  AutomationRule,
 } from '../types'
 import type { CollectionKey } from './db'
 
@@ -18,7 +17,6 @@ type Row = Record<string, unknown>
 
 const s = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback)
 const n = (v: unknown, fallback = 0): number => (v == null ? fallback : Number(v))
-const b = (v: unknown, fallback = false): boolean => (typeof v === 'boolean' ? v : fallback)
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : [])
 
 /** Table name in Postgres for each collection. */
@@ -29,7 +27,6 @@ export const TABLES: Record<CollectionKey, string> = {
   reviews: 'review_requests',
   appointments: 'appointments',
   content: 'content_items',
-  automations: 'automations',
 }
 
 /** Column used for the default newest-first ordering. */
@@ -40,7 +37,6 @@ export const ORDER_COLUMN: Record<CollectionKey, string> = {
   reviews: 'created_at',
   appointments: 'requested_date',
   content: 'created_at',
-  automations: 'created_at',
 }
 
 /* ---------------------------------------------------------------- row → app */
@@ -117,16 +113,6 @@ const fromRow: Record<CollectionKey, (r: Row) => { id: string }> = {
     publishedAt: (r.published_at as string | null) ?? null,
   }),
 
-  automations: (r): AutomationRule => ({
-    id: s(r.id),
-    name: s(r.name),
-    trigger: s(r.trigger),
-    channel: (r.channel as AutomationRule['channel']) ?? 'email',
-    delay: s(r.delay),
-    template: s(r.template),
-    enabled: b(r.enabled),
-    requiresIntegration: b(r.requires_integration, true),
-  }),
 }
 
 /* ---------------------------------------------------------------- app → row */
@@ -200,16 +186,6 @@ const toRow: Record<CollectionKey, (item: never) => Row> = {
     published_at: c.publishedAt,
   }),
 
-  automations: (a: AutomationRule) => ({
-    id: a.id,
-    name: a.name,
-    trigger: a.trigger,
-    channel: a.channel,
-    delay: a.delay,
-    template: a.template,
-    enabled: a.enabled,
-    requires_integration: a.requiresIntegration,
-  }),
 } as Record<CollectionKey, (item: never) => Row>
 
 export function rowToItem<T extends { id: string }>(key: CollectionKey, row: Row): T {

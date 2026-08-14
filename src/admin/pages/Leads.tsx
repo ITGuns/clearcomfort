@@ -265,13 +265,6 @@ export default function Leads() {
               Submit the quote form
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
-            <Link
-              to="/admin/automations"
-              className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 transition-colors hover:text-brand-800"
-            >
-              Simulate a missed call
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
           </div>
         </>
       ) : filtered.length === 0 ? (
