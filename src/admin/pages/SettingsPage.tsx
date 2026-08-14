@@ -131,10 +131,19 @@ function AccountSettings() {
           Currently <strong className="text-brand-800">{profile.email}</strong>. A confirmation link goes to the new
           address and the change only lands once you open it — so a typo can’t lock you out.
         </p>
+        {/*
+          autoComplete is off on both fields on purpose. Marking them "email" and
+          "current-password" told the browser this was a sign-in form, so it
+          filled in the saved address and password — which meant "New email"
+          arrived pre-filled with the address you already have, and the password
+          box showed whatever the browser had saved, stale after a change. It
+          also quietly defeated the point of the box: it exists to prove someone
+          who knows the password is present right now.
+        */}
         <Input
           label="New email"
           type="email"
-          autoComplete="email"
+          autoComplete="off"
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -143,7 +152,8 @@ function AccountSettings() {
         <Input
           label="Current password"
           type="password"
-          autoComplete="current-password"
+          autoComplete="off"
+          hint="Confirms it's you. Never pre-filled."
           value={emailPassword}
           onChange={(e) => setEmailPassword(e.target.value)}
         />
@@ -167,7 +177,8 @@ function AccountSettings() {
         <Input
           label="Current password"
           type="password"
-          autoComplete="current-password"
+          autoComplete="off"
+          hint="Confirms it's you. Never pre-filled."
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
           error={errors.currentPassword}
