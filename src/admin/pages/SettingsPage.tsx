@@ -75,12 +75,18 @@ function AccountSettings() {
     setBusy('password')
     const { error } = await changePassword(currentPassword, newPassword)
     setBusy(null)
-    if (error) return setErrors({ currentPassword: error })
+    // A password that silently fails to change is dangerous: you believe the
+    // old one is dead and it isn't. So a failure gets a toast as well as the
+    // inline message, which is easy to miss further down the page.
+    if (error) {
+      setErrors({ currentPassword: error })
+      return toast(error, 'warning')
+    }
     setErrors({})
     setCurrentPassword('')
     setNewPassword('')
     setConfirmPassword('')
-    toast('Password changed. Use the new one next time you sign in.')
+    toast('Password changed, and every other signed-in device was signed out.')
   }
 
   if (!profile) {

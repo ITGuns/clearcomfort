@@ -60,7 +60,14 @@ export async function changePassword(
   if (reauthError) return { error: 'Your current password is not correct.' }
 
   const { error } = await supabase.auth.updateUser({ password: newPassword })
-  return { error: error?.message ?? null }
+  if (error) return { error: error.message }
+
+  // Changing a password does not, on its own, end sessions that are already
+  // signed in — so a phone or laptop still holding a token would keep working
+  // for weeks. That is the opposite of what someone changing a password
+  // expects, so every other session is revoked here. This one survives.
+  await supabase.auth.signOut({ scope: 'others' })
+  return { error: null }
 }
 
 /**
