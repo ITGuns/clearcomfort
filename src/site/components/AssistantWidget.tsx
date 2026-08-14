@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { MessageCircle, Send, Sparkles, X } from 'lucide-react'
+import { MessageCircle, Send, Sparkles, UserRound, X } from 'lucide-react'
 import { BUSINESS, PRIMARY_AREAS } from '@/lib/constants'
 import { FAQS } from '@/lib/content/faqs'
 import { attachConversation, createLead, deliverLead, validateContact } from '@/lib/store/leads'
+import { currentToken, ensureThread, fetchMessages, linkToLead, sendMessage } from '@/lib/store/visitorChat'
 import { track } from '@/lib/analytics'
 import type { ConversationMessage } from '@/lib/types'
 
@@ -19,7 +20,8 @@ import type { ConversationMessage } from '@/lib/types'
  */
 
 interface ChatMsg {
-  from: 'assistant' | 'customer'
+  /** `business` is a real person on the staff dashboard replying live. */
+  from: 'assistant' | 'customer' | 'business'
   text: string
   chips?: string[]
 }
@@ -211,7 +213,48 @@ export function AssistantWidget() {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' })
   }, [messages])
 
-  const say = (msg: ChatMsg) => setMessages((m) => [...m, msg])
+  /**
+   * Pull in replies typed by staff on the dashboard.
+   *
+   * Polling rather than realtime: a live subscription would need `anon` to hold
+   * SELECT on conversations, and the whole access model here is that the thread
+   * token — which a websocket cannot carry to a row policy — is the only key.
+   * Four seconds is well inside the rhythm of a typed conversation, and this
+   * only runs while the panel is actually open.
+   */
+  useEffect(() => {
+    if (!open || !currentToken()) return
+    let active = true
+
+    const pull = async () => {
+      const remote = await fetchMessages()
+      if (!active) return
+      const replies = remote.filter((m) => m.from === 'business')
+      if (!replies.length) return
+      setMessages((local) => {
+        // Match on text: the visitor's own messages round-trip through the
+        // server too, so appending blindly would duplicate the whole thread.
+        const seen = new Set(local.filter((m) => m.from === 'business').map((m) => m.text))
+        const fresh = replies.filter((r) => !seen.has(r.text))
+        return fresh.length ? [...local, ...fresh.map((r) => ({ from: 'business' as const, text: r.text }))] : local
+      })
+    }
+
+    void pull()
+    const id = setInterval(pull, 4000)
+    return () => {
+      active = false
+      clearInterval(id)
+    }
+  }, [open])
+
+  const say = (msg: ChatMsg) => {
+    setMessages((m) => [...m, msg])
+    // Mirror the assistant's side too, so a staff member opening the thread
+    // reads the actual exchange rather than a monologue of customer questions.
+    // Staff replies arrive via polling and bypass say(), so they never loop.
+    if (msg.from === 'assistant' && currentToken()) void sendMessage(msg.text, 'assistant')
+  }
 
   const startCapture = (service: string) => {
     setLeadDraft((d) => ({ ...d, service }))
@@ -243,12 +286,18 @@ export function AssistantWidget() {
     setCapture(null)
 
     const result = await deliverLead(lead)
-    // Order matters: the transcript references the lead, and is only accepted
-    // once that lead exists (migration 0005). Saving it first meant it pointed
-    // at nothing and was silently rejected, so the Conversations page stayed
-    // empty no matter how many people used the assistant.
+    // The thread already exists and already holds this exchange — it started
+    // with the visitor's first message. All that's needed is to claim it for
+    // the lead, so staff see the request and the conversation as one thing.
+    // Order matters: the lead must exist before it can be referenced.
     if (result.status === 'delivered') {
-      await attachConversation(lead, `Comfort assistant — ${draft.service}`, transcript)
+      if (currentToken()) {
+        await linkToLead(lead.id, `Comfort assistant — ${draft.service}`)
+      } else {
+        // Chat never reached the server (offline, or storage blocked), so no
+        // thread exists to claim — save the transcript on its own instead.
+        await attachConversation(lead, `Comfort assistant — ${draft.service}`, transcript)
+      }
     }
     track('chat_lead_created', { service: draft.service, delivery: result.status })
     const firstName = draft.name.split(' ')[0]
@@ -300,6 +349,17 @@ export function AssistantWidget() {
     if (!text) return
     setInput('')
     say({ from: 'customer', text })
+
+    // Mirror to the thread so staff see the question as it is asked, and can
+    // step in. The first message opens the thread. Fire-and-forget on purpose:
+    // the assistant must answer instantly whether or not the network agrees,
+    // and every call in visitorChat swallows its own failures.
+    void (async () => {
+      const { token, created } = await ensureThread(text)
+      // Starting a thread already records the opening message; appending it
+      // again would show the visitor's first line twice.
+      if (token && !created) await sendMessage(text, 'customer')
+    })()
 
     if (capture) {
       handleCapture(text)
@@ -381,9 +441,21 @@ export function AssistantWidget() {
               <div key={i} className={m.from === 'customer' ? 'flex justify-end' : 'flex justify-start'}>
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
-                    m.from === 'customer' ? 'rounded-br-md bg-brand-600 text-white' : 'rounded-bl-md bg-white text-slate-700'
+                    m.from === 'customer'
+                      ? 'rounded-br-md bg-brand-600 text-white'
+                      : m.from === 'business'
+                        ? 'rounded-bl-md border border-brand-200 bg-brand-50 text-slate-800'
+                        : 'rounded-bl-md bg-white text-slate-700'
                   }`}
                 >
+                  {/* A real person answering must never be mistaken for the bot,
+                      whose own header says it can't diagnose anything. */}
+                  {m.from === 'business' && (
+                    <span className="mb-1 flex items-center gap-1.5 text-xs font-bold text-brand-700">
+                      <UserRound className="size-3.5" aria-hidden="true" />
+                      {BUSINESS.shortName} team
+                    </span>
+                  )}
                   {m.text}
                   {m.chips && (
                     <span className="mt-2.5 flex flex-wrap gap-1.5">

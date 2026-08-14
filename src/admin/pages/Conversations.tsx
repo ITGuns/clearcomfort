@@ -130,7 +130,14 @@ export default function Conversations() {
     const message: ConversationMessage = { at: new Date().toISOString(), from: 'business', text }
     db.upsert<Conversation>('conversations', { ...selected, messages: [...selected.messages, message] })
     setDraft('')
-    toast('Reply saved locally — connect an SMS/email provider in Settings to actually send.', 'info')
+    // Website chat is genuinely two-way: the visitor's widget polls this thread
+    // and shows the reply. The other channels are not wired to any provider, so
+    // saying "sent" for them would be a lie.
+    if (selected.channel === 'chat') {
+      toast('Reply sent — it appears in their chat window if they still have the site open.', 'success')
+    } else {
+      toast(`Reply saved to the thread. Nothing was sent — ${selected.channel} has no provider connected.`, 'info')
+    }
   }
 
   function toggleStatus(c: Conversation) {
@@ -145,7 +152,7 @@ export default function Conversations() {
     <>
       <PageHeader
         title="Conversations"
-        description={`Unified inbox across chat, SMS, email, and phone. ${isEmpty ? '' : `${openCount} open. `}Replies stay local until an SMS/email provider is connected in Settings.`}
+        description={`Unified inbox across chat, SMS, email, and phone. ${isEmpty ? '' : `${openCount} open. `}Website chat is live two-way — replies reach the visitor while they have the site open. SMS and email have no provider connected, so replies there are only saved.`}
       />
 
       <div className={`grid items-start gap-4 ${isEmpty ? '' : 'lg:grid-cols-[320px_1fr]'}`}>
@@ -156,11 +163,11 @@ export default function Conversations() {
             <>
               <EmptyState
                 title="No conversations yet"
-                hint="Threads land here when a visitor chats with the Comfort Assistant on the public site — the bubble in the bottom-right corner."
+                hint="A thread appears the moment a visitor sends their first message to the Comfort Assistant — the bubble in the bottom-right corner of the public site."
               />
               <p className="mx-auto mt-3 max-w-md text-center text-xs leading-relaxed text-slate-500">
-                Replies you send from here are stored with the thread; connect an SMS or email provider before they
-                reach the customer.
+                You can reply here and the visitor sees it in their chat window, so you can step in while they are
+                still reading the site.
               </p>
             </>
           ) : (
